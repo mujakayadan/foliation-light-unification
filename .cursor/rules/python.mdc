@@ -1,0 +1,15 @@
+---
+description: Python 3.12 development conventions and quality commands
+globs: "**/*.py"
+alwaysApply: false
+---
+
+# Python conventions
+
+- Manage dependencies and commands with uv.
+- Keep imports at module scope.
+- Use built-in generic types and `X | None` unions.
+- Format with `uv run ruff format .`.
+- Lint with `uv run ruff check .`.
+- Type-check with `uv run ty check`.
+- Add focused pytest coverage for behavior changes.

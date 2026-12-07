@@ -1,0 +1,52 @@
+[project]
+name = "foliation-light-unification"
+version = "0.1.0"
+description = "Higher-dimensional light, foliation-preserving unification, and self-supervised physics discovery."
+readme = "README.md"
+requires-python = ">=3.12"
+
+license = "MIT"
+
+authors = [
+    { name = "Muja Kayadan", email = "mujakayadan@outlook.com" },
+]
+dependencies = [
+
+]
+
+[dependency-groups]
+dev = [
+
+    "pre-commit",
+    "pytest",
+    "pytest-cov",
+    "ruff",
+    "ty",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+addopts = "--cov=foliation_light_unification --cov-report=term-missing"
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["foliation_light_unification"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+extend-exclude = ["papers"]
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "SIM", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-third-party = ["alembic"]
+
+[tool.ty.environment]
+python-version = "3.12"

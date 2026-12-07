@@ -1,0 +1,20 @@
+# Changes here will be overwritten by Copier; never edit this file manually.
+_commit: 944211a
+_src_path: D:\Codes\scaffold_python
+agent_platforms:
+- cursor
+- claude
+- codex
+application_type: simple
+author_email: mujakayadan@outlook.com
+author_name: Muja Kayadan
+description: Higher-dimensional light, foliation-preserving unification, and self-supervised
+    physics discovery.
+initialize_git: true
+license: MIT
+mcp_servers:
+- context7
+- github
+package_name: foliation_light_unification
+project_name: Foliation Light Unification
+project_slug: foliation-light-unification
