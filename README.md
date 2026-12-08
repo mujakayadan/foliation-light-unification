@@ -34,8 +34,8 @@ This repository pairs two peer-reviewed-style theoretical physics manuscripts wi
   <tr>
     <td width="50%" valign="top">
       <h3>Self-Supervised Neural World Model</h3>
-      <p>Compares <code>BaselineMLP</code>, <code>PINN</code>, <code>SymplecticHNN</code>, and <code>SelfSupervisedWorldModel</code> on out-of-distribution strong-curvature trajectories under Gaussian noise, with zero hardcoded equations in the learner.</p>
-      <p><a href="src/foliation_light_unification/neural_world_model.py"><code>neural_world_model.py</code></a> · <a href="experiments/run_benchmark.py"><code>run_benchmark.py</code></a></p>
+      <p>Compares <code>BaselineMLP</code>, <code>PINN</code>, <code>SymplecticHNN</code>, and <code>SelfSupervisedWorldModel</code> / <code>GeneralSelfSupervisedWorldModel</code> (zero hardcoded PDEs, coordinate-free) across 4 physical systems and 5 seeds.</p>
+      <p><a href="src/foliation_light_unification/neural_world_model.py"><code>neural_world_model.py</code></a> · <a href="src/foliation_light_unification/general_world_model.py"><code>general_world_model.py</code></a> · <a href="experiments/run_sota_benchmark.py"><code>run_sota_benchmark.py</code></a></p>
     </td>
     <td width="50%" valign="top">
       <h3>Analytical &amp; Numerical Verification</h3>
@@ -56,6 +56,25 @@ All four PyTorch models are trained on weak-field curved-brane null trajectories
 | `SymplecticHNN` | No (Hamiltonian prior) | `3.91e-04` | `1.39e-02` | `4.44e-04` | `n/a` |
 | `SelfSupervisedWorldModel` | No (invariant loss) | **`3.19e-06`** | **`2.17e-03`** | **`1.95e-05`** | **`1.96e-03`** |
 
+### 4-System 5-Seed Coordinate-Free SOTA Benchmark (`sigma = 1e-2`)
+
+[`general_world_model.py`](src/foliation_light_unification/general_world_model.py) removes the `1/r` ansatz and operates in general 2D/Cartesian coordinates across 4 systems and 5 seeds (`mean +/- std`, full JSON in [`experiments/benchmark_sota_results.json`](experiments/benchmark_sota_results.json)):
+
+| System | Model | OOD MSE (`mean +/- std`) | Energy Drift (`mean +/- std`) |
+| --- | --- | --- | --- |
+| Schwarzschild | `BaselineMLP` | `(8.15 +/- 3.78)e-04` | `(2.98 +/- 1.05)e-02` |
+| Schwarzschild | `PINN` | `(7.86 +/- 3.92)e-04` | `(3.37 +/- 1.10)e-02` |
+| Schwarzschild | `SymplecticHNN` | `(5.42 +/- 1.74)e-04` | `(2.66 +/- 0.58)e-02` |
+| Schwarzschild | `GeneralSelfSupervisedWorldModel` (Ours) | **`(4.11 +/- 1.09)e-04`** | **`(2.35 +/- 0.51)e-02`** |
+| Kerr (`a=0.7M`) | `BaselineMLP` | `(1.43 +/- 0.34)e-03` | `(1.96 +/- 0.64)e-02` |
+| Kerr (`a=0.7M`) | `PINN` | **`(1.13 +/- 0.22)e-03`** | `(1.76 +/- 0.40)e-02` |
+| Kerr (`a=0.7M`) | `SymplecticHNN` | `(1.38 +/- 0.16)e-03` | **`(1.44 +/- 0.67)e-02`** |
+| Kerr (`a=0.7M`) | `GeneralSelfSupervisedWorldModel` (Ours) | `(1.30 +/- 0.37)e-03` | `(1.72 +/- 0.38)e-02` |
+| ThickBrane5D | `PINN` | **`(3.10 +/- 0.74)e-02`** | **`(3.94 +/- 0.86)e-02`** |
+| ThickBrane5D | `GeneralSelfSupervisedWorldModel` (Ours) | `(7.46 +/- 5.55)e-02` | `(6.82 +/- 2.61)e-02` |
+| DoublePendulum | `PINN` | **`(1.36 +/- 0.23)e-01`** | `(1.91 +/- 0.15)e-01` |
+| DoublePendulum | `GeneralSelfSupervisedWorldModel` (Ours) | `(5.68 +/- 2.76)e-01` | **`(1.38 +/- 0.30)e-01`** |
+
 ## Quick start
 
 Managed with [uv](https://docs.astral.sh/uv/) and Python `>= 3.12`.
@@ -68,8 +87,9 @@ uv run pre-commit install
 # 2. Run all theorem verifications and the discovery demo
 uv run python src/foliation_light_unification/main.py
 
-# 3. Run the 4-way PyTorch benchmark (writes experiments/benchmark_results.json)
+# 3. Run the 4-way PyTorch benchmark and 4-system 5-seed SOTA benchmark
 uv run python experiments/run_benchmark.py
+uv run python experiments/run_sota_benchmark.py
 
 # 4. Run lint, typecheck, and pytest suite
 uv run ruff check . && uv run ty check && uv run pytest
@@ -99,12 +119,15 @@ foliation-light-unification/
 │   └── notify-blog.yml                     # Dispatches paper-updated to blog-mujakayadan
 ├── experiments/
 │   ├── run_benchmark.py                    # 4-way PyTorch OOD and noise benchmark runner
-│   └── benchmark_results.json              # Recorded metrics across sigma in {0, 1e-3, 1e-2}
+│   ├── benchmark_results.json              # Recorded metrics across sigma in {0, 1e-3, 1e-2}
+│   ├── run_sota_benchmark.py               # 4-system 5-seed coordinate-free SOTA runner
+│   └── benchmark_sota_results.json         # 4-system 5-seed mean/std and ablation results
 ├── papers/
 │   ├── paper1/                             # 5D-SFED manuscript, figures, refs.bib, and notes
 │   └── paper2/                             # 11D unification + ML discovery manuscript and figures
 ├── src/foliation_light_unification/
 │   ├── main.py                             # CLI entrypoint running verifications + discovery
+│   ├── general_world_model.py              # GeneralSelfSupervisedWorldModel (zero 1/r ansatz)
 │   ├── neural_world_model.py               # BaselineMLP, PINN, SymplecticHNN, SelfSupervisedWorldModel
 │   ├── verify_paper1.py                    # Paper 1 dimensional, GRB, and hierarchy checks
 │   ├── verify_paper2.py                    # Paper 2 anomaly, RG, piercing, and Shapiro checks
