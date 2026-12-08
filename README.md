@@ -49,7 +49,7 @@ This repository pairs two peer-reviewed-style theoretical physics manuscripts wi
 
 All four PyTorch models are trained on weak-field curved-brane null trajectories (`r_0 in [4, 8] r_s`) and evaluated **out-of-distribution** in the strong-curvature regime (`r_0 in [2.2, 3.8] r_s`). Full JSON metrics live in [`experiments/benchmark_results.json`](experiments/benchmark_results.json).
 
-| Model | Hardcoded PDEs | OOD MSE (`sigma = 0`) | Energy Drift `|dE/E|` (`sigma = 0`) | OOD MSE (`sigma = 1e-2`) | Metric MAE (`sigma = 0`) |
+| Model | Hardcoded PDEs | OOD MSE (`sigma = 0`) | Energy Drift (`sigma = 0`) | OOD MSE (`sigma = 1e-2`) | Metric MAE (`sigma = 0`) |
 | --- | --- | --- | --- | --- | --- |
 | `BaselineMLP` | No | `1.28e-04` | `3.11e-02` | `9.79e-05` | `n/a` |
 | `PINN` | Yes | `1.29e-04` | `2.80e-02` | `6.48e-05` | `n/a` |
