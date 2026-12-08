@@ -11,7 +11,8 @@ authors = [
     { name = "Muja Kayadan", email = "mujakayadan@outlook.com" },
 ]
 dependencies = [
-
+    "numpy>=2.5.5",
+    "torch>=2.15.0",
 ]
 
 [dependency-groups]

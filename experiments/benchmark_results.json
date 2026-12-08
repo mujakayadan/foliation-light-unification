@@ -1,0 +1,83 @@
+{
+  "sigma_0": {
+    "BaselineMLP": {
+      "ood_mse": 0.00012772358604706824,
+      "energy_drift": 0.03105069510638714,
+      "ang_mom_drift": 0.23193785548210144,
+      "metric_mae": null
+    },
+    "PINN": {
+      "ood_mse": 0.00012916004925500602,
+      "energy_drift": 0.027972491458058357,
+      "ang_mom_drift": 0.21056506037712097,
+      "metric_mae": null
+    },
+    "SymplecticHNN": {
+      "ood_mse": 0.00039059636765159667,
+      "energy_drift": 0.013863394036889076,
+      "ang_mom_drift": 0.013639607466757298,
+      "metric_mae": null
+    },
+    "SelfSupervisedWorldModel": {
+      "ood_mse": 3.1881636459729634e-06,
+      "energy_drift": 0.0021727867424488068,
+      "ang_mom_drift": 0.013396896421909332,
+      "metric_mae": 0.0019593005999922752,
+      "p_ang": 1.9998888969421387
+    }
+  },
+  "sigma_0.001": {
+    "BaselineMLP": {
+      "ood_mse": 0.00012198639888083562,
+      "energy_drift": 0.03162594884634018,
+      "ang_mom_drift": 0.23455199599266052,
+      "metric_mae": null
+    },
+    "PINN": {
+      "ood_mse": 0.00012370251351967454,
+      "energy_drift": 0.028178300708532333,
+      "ang_mom_drift": 0.21088358759880066,
+      "metric_mae": null
+    },
+    "SymplecticHNN": {
+      "ood_mse": 0.00038852269062772393,
+      "energy_drift": 0.013800844550132751,
+      "ang_mom_drift": 0.01363864354789257,
+      "metric_mae": null
+    },
+    "SelfSupervisedWorldModel": {
+      "ood_mse": 2.8467109132179758e-06,
+      "energy_drift": 0.002726911334320903,
+      "ang_mom_drift": 0.016541264951229095,
+      "metric_mae": 0.00168637337628752,
+      "p_ang": 2.009335517883301
+    }
+  },
+  "sigma_0.01": {
+    "BaselineMLP": {
+      "ood_mse": 9.792783384909853e-05,
+      "energy_drift": 0.037736501544713974,
+      "ang_mom_drift": 0.265881210565567,
+      "metric_mae": null
+    },
+    "PINN": {
+      "ood_mse": 6.484785990323871e-05,
+      "energy_drift": 0.031598880887031555,
+      "ang_mom_drift": 0.21646811068058014,
+      "metric_mae": null
+    },
+    "SymplecticHNN": {
+      "ood_mse": 0.00044439086923375726,
+      "energy_drift": 0.01371568813920021,
+      "ang_mom_drift": 0.013636668212711811,
+      "metric_mae": null
+    },
+    "SelfSupervisedWorldModel": {
+      "ood_mse": 1.9499082554830238e-05,
+      "energy_drift": 0.014816946350038052,
+      "ang_mom_drift": 0.08170858770608902,
+      "metric_mae": 0.003237773198634386,
+      "p_ang": 2.2146830558776855
+    }
+  }
+}
