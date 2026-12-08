@@ -97,7 +97,7 @@ uv run ruff check . && uv run ty check && uv run pytest
 
 ## Architecture and pipeline
 
-Pushing updates under `papers/**` to `main` triggers [`notify-blog.yml`](.github/workflows/notify-blog.yml), which dispatches a `paper-updated` event to `mujakayadan/blog-mujakayadan` so both manuscripts rebuild and deploy automatically.
+Pushing updates under `papers/**` to `main` triggers [`notify-blog.yml`](.github/workflows/notify-blog.yml), which dispatches a `paper-updated` event to `mujakayadan/blog` so both manuscripts rebuild and deploy automatically.
 
 ```mermaid
 flowchart LR
@@ -107,7 +107,7 @@ flowchart LR
   C --> E[papers/paper2/main.tex -> main.pdf]
   D --> F[notify-blog.yml]
   E --> F
-  F -->|repository_dispatch: paper-updated| G[blog-mujakayadan]
+  F -->|repository_dispatch: paper-updated| G[blog]
 ```
 
 ## Repository layout
@@ -116,7 +116,7 @@ flowchart LR
 foliation-light-unification/
 ├── .github/workflows/
 │   ├── ci.yml                              # Lint, typecheck, and pytest on PRs and main
-│   └── notify-blog.yml                     # Dispatches paper-updated to blog-mujakayadan
+│   └── notify-blog.yml                     # Dispatches paper-updated to blog
 ├── experiments/
 │   ├── run_benchmark.py                    # 4-way PyTorch OOD and noise benchmark runner
 │   ├── benchmark_results.json              # Recorded metrics across sigma in {0, 1e-3, 1e-2}
