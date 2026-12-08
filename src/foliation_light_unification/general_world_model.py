@@ -329,6 +329,71 @@ def generate_double_pendulum(
     )
 
 
+def generate_orbital_5d_3dof(
+    n_traj: int,
+    n_steps: int,
+    r0_range: tuple[float, float],
+    w0_range: tuple[float, float] = (-0.8, 0.8),
+    mu_orb: float = 2.0,
+    v0: float = 1.2,
+    gamma: float = 0.5,
+    l_w: float = 1.0,
+    dt: float = 0.04,
+    noise_std: float = 0.0,
+    seed: int = 46,
+) -> GeneralTrajectoryBatch:
+    """System E (3-DOF): 5D orbital (x, y) + coupled thick-brane sigma(w) in (x, y, w)."""
+    rng = np.random.default_rng(seed)
+    q_arr = np.zeros((n_traj, n_steps, 3), dtype=np.float64)
+    qd_arr = np.zeros((n_traj, n_steps, 3), dtype=np.float64)
+    qdd_arr = np.zeros((n_traj, n_steps, 3), dtype=np.float64)
+    e_arr = np.zeros((n_traj, n_steps), dtype=np.float64)
+
+    def _deriv(s: np.ndarray) -> np.ndarray:
+        x_v, y_v, w_v, xd_v, yd_v, wd_v = s
+        r_v = max(1.2, math.hypot(x_v, y_v))
+        lnc = math.log(math.cosh(w_v / l_w))
+        thw = math.tanh(w_v / l_w)
+        radial_coeff = (-mu_orb + v0 * gamma * lnc) / (r_v**3)
+        xdd = radial_coeff * x_v
+        ydd = radial_coeff * y_v
+        wdd = -(v0 / l_w) * (1.0 + gamma / r_v) * thw
+        return np.array([xd_v, yd_v, wd_v, xdd, ydd, wdd], dtype=np.float64)
+
+    for b in range(n_traj):
+        r0 = float(rng.uniform(r0_range[0], r0_range[1]))
+        phi0 = float(rng.uniform(0.0, 2.0 * math.pi))
+        w0 = float(rng.uniform(w0_range[0], w0_range[1]))
+        v_tan = math.sqrt(mu_orb / r0) * float(rng.uniform(0.85, 1.15))
+        x0, y0 = r0 * math.cos(phi0), r0 * math.sin(phi0)
+        xd0, yd0 = -v_tan * math.sin(phi0), v_tan * math.cos(phi0)
+        wd0 = float(rng.uniform(-0.6, 0.6))
+        state = np.array([x0, y0, w0, xd0, yd0, wd0], dtype=np.float64)
+
+        for t in range(n_steps):
+            x_v, y_v, w_v, xd_v, yd_v, wd_v = state
+            d = _deriv(state)
+            q_arr[b, t] = [x_v, y_v, w_v]
+            qd_arr[b, t] = [xd_v, yd_v, wd_v]
+            qdd_arr[b, t] = [d[3], d[4], d[5]]
+            r_v = max(1.2, math.hypot(x_v, y_v))
+            e_arr[b, t] = (
+                0.5 * (xd_v**2 + yd_v**2 + wd_v**2)
+                - mu_orb / r_v
+                + v0 * (1.0 + gamma / r_v) * math.log(math.cosh(w_v / l_w))
+            )
+            state = _rk4_step(state, dt, _deriv)
+
+    return GeneralTrajectoryBatch(
+        q=_add_noise(q_arr, noise_std, rng),
+        q_dot=_add_noise(qd_arr, noise_std, rng),
+        q_ddot=torch.from_numpy(qdd_arr.astype(np.float32)),
+        energy=torch.from_numpy(e_arr.astype(np.float32)),
+        d_t=dt,
+        system_name="Orbital5D_3DOF",
+    )
+
+
 class LatentTrajectoryDenoiser(nn.Module):
     """Symmetric 5-tap learnable FIR filter smoothing noisy (q, q_dot) trajectories."""
 
@@ -352,14 +417,27 @@ class LatentTrajectoryDenoiser(nn.Module):
 
 
 class InvertibleCoordinateFlow(nn.Module):
-    """RealNVP-style 2-layer invertible coupling flow Phi_psi: q -> z on R^2."""
+    """RealNVP-style 2-layer invertible coupling flow Phi_psi: q -> z on R^dof."""
 
-    def __init__(self, hidden: int = 24) -> None:
+    def __init__(self, dof: int = 2, hidden: int = 24) -> None:
         super().__init__()
-        self.s1 = nn.Sequential(nn.Linear(1, hidden), nn.SiLU(), nn.Linear(hidden, 1))
-        self.t1 = nn.Sequential(nn.Linear(1, hidden), nn.SiLU(), nn.Linear(hidden, 1))
-        self.s2 = nn.Sequential(nn.Linear(1, hidden), nn.SiLU(), nn.Linear(hidden, 1))
-        self.t2 = nn.Sequential(nn.Linear(1, hidden), nn.SiLU(), nn.Linear(hidden, 1))
+        if dof < 2:
+            raise ValueError(f"dof must be >= 2, got {dof}")
+        self.dof = dof
+        self.d_a = dof // 2
+        self.d_b = dof - self.d_a
+        self.s1 = nn.Sequential(
+            nn.Linear(self.d_a, hidden), nn.SiLU(), nn.Linear(hidden, self.d_b)
+        )
+        self.t1 = nn.Sequential(
+            nn.Linear(self.d_a, hidden), nn.SiLU(), nn.Linear(hidden, self.d_b)
+        )
+        self.s2 = nn.Sequential(
+            nn.Linear(self.d_b, hidden), nn.SiLU(), nn.Linear(hidden, self.d_a)
+        )
+        self.t2 = nn.Sequential(
+            nn.Linear(self.d_b, hidden), nn.SiLU(), nn.Linear(hidden, self.d_a)
+        )
         for net in (self.s1, self.t1, self.s2, self.t2):
             last = net[-1]
             assert isinstance(last, nn.Linear)
@@ -367,35 +445,36 @@ class InvertibleCoordinateFlow(nn.Module):
             nn.init.zeros_(last.bias)
 
     def forward(self, q: Tensor) -> Tensor:
-        """Map physical coordinates q (..., 2) -> latent coordinates z (..., 2)."""
-        q0, q1 = q[..., 0:1], q[..., 1:2]
-        scale1 = 0.5 * torch.tanh(self.s1(q0))
-        z1 = q1 * torch.exp(scale1) + self.t1(q0)
-        scale2 = 0.5 * torch.tanh(self.s2(z1))
-        z0 = q0 * torch.exp(scale2) + self.t2(z1)
-        return torch.cat([z0, z1], dim=-1)
+        """Map physical coordinates q (..., dof) -> latent coordinates z (..., dof)."""
+        q_a, q_b = q[..., : self.d_a], q[..., self.d_a :]
+        scale1 = 0.5 * torch.tanh(self.s1(q_a))
+        z_b = q_b * torch.exp(scale1) + self.t1(q_a)
+        scale2 = 0.5 * torch.tanh(self.s2(z_b))
+        z_a = q_a * torch.exp(scale2) + self.t2(z_b)
+        return torch.cat([z_a, z_b], dim=-1)
 
     def inverse(self, z: Tensor) -> Tensor:
-        """Exact analytical inverse Phi_psi^{-1}: z (..., 2) -> q (..., 2)."""
-        z0, z1 = z[..., 0:1], z[..., 1:2]
-        scale2 = 0.5 * torch.tanh(self.s2(z1))
-        q0 = (z0 - self.t2(z1)) * torch.exp(-scale2)
-        scale1 = 0.5 * torch.tanh(self.s1(q0))
-        q1 = (z1 - self.t1(q0)) * torch.exp(-scale1)
-        return torch.cat([q0, q1], dim=-1)
+        """Exact analytical inverse Phi_psi^{-1}: z (..., dof) -> q (..., dof)."""
+        z_a, z_b = z[..., : self.d_a], z[..., self.d_a :]
+        scale2 = 0.5 * torch.tanh(self.s2(z_b))
+        q_a = (z_a - self.t2(z_b)) * torch.exp(-scale2)
+        scale1 = 0.5 * torch.tanh(self.s1(q_a))
+        q_b = (z_b - self.t1(q_a)) * torch.exp(-scale1)
+        return torch.cat([q_a, q_b], dim=-1)
 
 
 class GeneralBaselineMLP(nn.Module):
     """Unconstrained baseline MLP predicting q_ddot from (q, q_dot)."""
 
-    def __init__(self, hidden: int = 64) -> None:
+    def __init__(self, dof: int = 2, hidden: int = 64) -> None:
         super().__init__()
+        self.dof = dof
         self.net = nn.Sequential(
-            nn.Linear(4, hidden),
+            nn.Linear(2 * dof, hidden),
             nn.Tanh(),
             nn.Linear(hidden, hidden),
             nn.Tanh(),
-            nn.Linear(hidden, 2),
+            nn.Linear(hidden, dof),
         )
 
     def forward(self, q: Tensor, q_dot: Tensor) -> Tensor:
@@ -405,14 +484,15 @@ class GeneralBaselineMLP(nn.Module):
 class GeneralPINN(nn.Module):
     """MLP + hardcoded system-specific acceleration residual penalty."""
 
-    def __init__(self, hidden: int = 64) -> None:
+    def __init__(self, dof: int = 2, hidden: int = 64) -> None:
         super().__init__()
+        self.dof = dof
         self.net = nn.Sequential(
-            nn.Linear(4, hidden),
+            nn.Linear(2 * dof, hidden),
             nn.Tanh(),
             nn.Linear(hidden, hidden),
             nn.Tanh(),
-            nn.Linear(hidden, 2),
+            nn.Linear(hidden, dof),
         )
 
     def forward(self, q: Tensor, q_dot: Tensor) -> Tensor:
@@ -422,10 +502,11 @@ class GeneralPINN(nn.Module):
 class GeneralSymplecticHNN(nn.Module):
     """Hamiltonian Neural Network in raw (q, q_dot) coordinates."""
 
-    def __init__(self, hidden: int = 64) -> None:
+    def __init__(self, dof: int = 2, hidden: int = 64) -> None:
         super().__init__()
+        self.dof = dof
         self.h_net = nn.Sequential(
-            nn.Linear(4, hidden),
+            nn.Linear(2 * dof, hidden),
             nn.Tanh(),
             nn.Linear(hidden, hidden),
             nn.Tanh(),
@@ -445,20 +526,11 @@ class GeneralSymplecticHNN(nn.Module):
 
 
 class GeneralSelfSupervisedWorldModel(nn.Module):
-    """General-coordinate Self-Supervised World Model with zero hardcoded PDEs.
-
-    Combines:
-    - LatentTrajectoryDenoiser: 5-tap symmetric FIR smoother for noisy (q, q_dot)
-    - InvertibleCoordinateFlow: RealNVP coupling flow Phi_psi: q -> z
-    - Metric-coupled Euler-Lagrange dynamics:
-      L_theta(z, q_dot) = 0.5 * q_dot^T M_theta(z) q_dot + A_theta(z)^T q_dot - V_theta(z)
-      which exactifies curved-metric (Schwarzschild/DoublePendulum) and
-      gravitomagnetic frame-dragging (Kerr) dynamics while conserving E_theta.
-    - Self-supervised Noether/Killing Invariant Head I_phi(q, q_dot).
-    """
+    """General d-DOF Self-Supervised World Model with zero hardcoded PDEs."""
 
     def __init__(
         self,
+        dof: int = 2,
         hidden: int = 48,
         use_denoiser: bool = True,
         use_flow: bool = True,
@@ -466,31 +538,42 @@ class GeneralSelfSupervisedWorldModel(nn.Module):
         use_occam: bool = True,
     ) -> None:
         super().__init__()
+        self.dof = dof
+        self.n_chol = dof * (dof + 1) // 2
         self.use_denoiser = use_denoiser
         self.use_flow = use_flow
         self.use_invariant_loss = use_invariant_loss
         self.use_occam = use_occam
 
         self.denoiser = LatentTrajectoryDenoiser()
-        self.flow = InvertibleCoordinateFlow(hidden=24)
-        # Outputs: [L00, L10, L11 (Cholesky of metric M), A0, A1 (frame-drag), V (potential)]
+        self.flow = InvertibleCoordinateFlow(dof=dof, hidden=24)
+        out_dim = self.n_chol + dof + 1
         self.lag_net = nn.Sequential(
-            nn.Linear(2, hidden),
+            nn.Linear(dof, hidden),
             nn.SiLU(),
             nn.Linear(hidden, hidden),
             nn.SiLU(),
-            nn.Linear(hidden, 6),
+            nn.Linear(hidden, out_dim),
         )
-        # Identity-preserving init: softplus(0.5413) + 0.2 == 1.0 => M(q) ~ I_2, A ~ 0, V ~ 0
+        # Identity-preserving init: softplus(0.5413) + 0.2 == 1.0 on diagonal -> M(q) ~ I_d
         last_lag = self.lag_net[-1]
         assert isinstance(last_lag, nn.Linear)
         nn.init.normal_(last_lag.weight, std=1e-3)
+        tril_rows, tril_cols = torch.tril_indices(dof, dof)
+        self.register_buffer("tril_rows", tril_rows)
+        self.register_buffer("tril_cols", tril_cols)
+        bias_init = torch.zeros(out_dim)
+        for idx, (r_i, c_i) in enumerate(
+            zip(tril_rows.tolist(), tril_cols.tolist(), strict=True)
+        ):
+            if r_i == c_i:
+                bias_init[idx] = 0.5413
         with torch.no_grad():
-            last_lag.bias.copy_(torch.tensor([0.5413, 0.0, 0.5413, 0.0, 0.0, 0.0]))
+            last_lag.bias.copy_(bias_init)
         self.inv_head = nn.Sequential(
-            nn.Linear(4, 32),
+            nn.Linear(2 * dof, 32),
             nn.Tanh(),
-            nn.Linear(32, 2),
+            nn.Linear(32, dof),
         )
 
     def encode(self, q: Tensor, q_dot: Tensor) -> tuple[Tensor, Tensor]:
@@ -500,21 +583,26 @@ class GeneralSelfSupervisedWorldModel(nn.Module):
         return self.flow(q), q_dot
 
     def _metric_potential(self, q: Tensor) -> tuple[Tensor, Tensor, Tensor]:
-        """Compute SPD 2x2 metric M(q), vector potential A(q), and scalar potential V(q)."""
+        """Compute SPD dxd metric M(q) = L L^T, vector potential A(q), and V(q)."""
         z = self.flow(q) if self.use_flow else q
         raw = self.lag_net(z)
-        l00 = torch.nn.functional.softplus(raw[..., 0]) + 0.2
-        l10 = raw[..., 1]
-        l11 = torch.nn.functional.softplus(raw[..., 2]) + 0.2
-        m00 = l00**2
-        m01 = l00 * l10
-        m11 = l10**2 + l11**2
-        m_mat = torch.stack(
-            [torch.stack([m00, m01], dim=-1), torch.stack([m01, m11], dim=-1)],
-            dim=-2,
+        chol_vals = raw[..., : self.n_chol]
+        l_mat = torch.zeros(
+            (*q.shape[:-1], self.dof, self.dof), device=q.device, dtype=q.dtype
         )
-        a_vec = raw[..., 3:5]
-        v_pot = raw[..., 5]
+        tril_rows = self.tril_rows
+        tril_cols = self.tril_cols
+        assert isinstance(tril_rows, Tensor) and isinstance(tril_cols, Tensor)
+        for idx, (r_i, c_i) in enumerate(
+            zip(tril_rows.tolist(), tril_cols.tolist(), strict=True)
+        ):
+            val = chol_vals[..., idx]
+            if r_i == c_i:
+                val = torch.nn.functional.softplus(val) + 0.2
+            l_mat[..., r_i, c_i] = val
+        m_mat = l_mat @ l_mat.transpose(-1, -2)
+        a_vec = raw[..., self.n_chol : self.n_chol + self.dof]
+        v_pot = raw[..., -1]
         return m_mat, a_vec, v_pot
 
     def latent_energy(self, q: Tensor, q_dot: Tensor) -> Tensor:
@@ -528,25 +616,25 @@ class GeneralSelfSupervisedWorldModel(nn.Module):
         inv = self.inv_head(torch.cat([q, q_dot], dim=-1))
         intra_var = inv.var(dim=1, unbiased=False).mean()
 
-        flat = inv.reshape(-1, 2)
+        flat = inv.reshape(-1, self.dof)
         flat_c = flat - flat.mean(dim=0, keepdim=True)
         cov = (flat_c.T @ flat_c) / max(1, flat_c.shape[0] - 1)
-        ortho_loss = ((cov - torch.eye(2, device=q.device)) ** 2).sum()
+        ortho_loss = ((cov - torch.eye(self.dof, device=q.device)) ** 2).sum()
 
         e_traj = self.latent_energy(q, q_dot)
         e_var = e_traj.var(dim=1, unbiased=False).mean()
         return 0.1 * intra_var + 0.02 * ortho_loss + 0.05 * e_var
 
     def occam_loss(self, q: Tensor) -> Tensor:
-        """Occam metric-sparsity regularizer: ||M(q) - I_2||_F^2 + ||A(q)||^2."""
+        """Occam metric-sparsity regularizer: ||M(q) - I_d||_F^2 + ||A(q)||^2."""
         m_mat, a_vec, _ = self._metric_potential(q)
-        eye2 = torch.eye(2, device=q.device).expand_as(m_mat)
-        return ((m_mat - eye2) ** 2).sum(dim=(-2, -1)).mean() + (a_vec**2).sum(
+        eye_d = torch.eye(self.dof, device=q.device).expand_as(m_mat)
+        return ((m_mat - eye_d) ** 2).sum(dim=(-2, -1)).mean() + (a_vec**2).sum(
             dim=-1
         ).mean()
 
     def predict_accel(self, q: Tensor, q_dot: Tensor) -> Tensor:
-        """Exact Euler-Lagrange acceleration q_ddot = M^{-1}(dL/dq - d/dt(dL/dq_dot)_q)."""
+        """Exact d-DOF Euler-Lagrange acceleration q_ddot = M^{-1}(dL/dq - d/dt(p)_q)."""
         with torch.enable_grad():
             q_r = q.detach().requires_grad_(True)
             m_mat, a_vec, v_pot = self._metric_potential(q_r)
@@ -554,22 +642,16 @@ class GeneralSelfSupervisedWorldModel(nn.Module):
             lag = kin + (a_vec * q_dot).sum(dim=-1) - v_pot
             dl_dq = torch.autograd.grad(lag.sum(), q_r, create_graph=True)[0]
 
-            # Time derivative of (M q_dot + A) with respect to q along q_dot:
             p_mom = torch.einsum("...ij,...j->...i", m_mat, q_dot) + a_vec
-            dp0_dq = torch.autograd.grad(p_mom[..., 0].sum(), q_r, create_graph=True)[0]
-            dp1_dq = torch.autograd.grad(p_mom[..., 1].sum(), q_r, create_graph=True)[0]
-            coriolis0 = (dp0_dq * q_dot).sum(dim=-1)
-            coriolis1 = (dp1_dq * q_dot).sum(dim=-1)
-            rhs = dl_dq - torch.stack([coriolis0, coriolis1], dim=-1)
-
-            # Closed-form 2x2 inverse of SPD matrix M
-            a00 = m_mat[..., 0, 0]
-            a01 = m_mat[..., 0, 1]
-            a11 = m_mat[..., 1, 1]
-            det = (a00 * a11 - a01**2).clamp(min=1e-6)
-            qdd0 = (a11 * rhs[..., 0] - a01 * rhs[..., 1]) / det
-            qdd1 = (-a01 * rhs[..., 0] + a00 * rhs[..., 1]) / det
-        return torch.stack([qdd0, qdd1], dim=-1)
+            coriolis = []
+            for k in range(self.dof):
+                dp_k_dq = torch.autograd.grad(
+                    p_mom[..., k].sum(), q_r, create_graph=True
+                )[0]
+                coriolis.append((dp_k_dq * q_dot).sum(dim=-1))
+            rhs = dl_dq - torch.stack(coriolis, dim=-1)
+            q_ddot = torch.linalg.solve(m_mat, rhs.unsqueeze(-1)).squeeze(-1)
+        return q_ddot
 
 
 def _compute_system_energy(q: Tensor, q_dot: Tensor, system_name: str) -> Tensor:
@@ -591,6 +673,10 @@ def _compute_system_energy(q: Tensor, q_dot: Tensor, system_name: str) -> Tensor
         l_z = q[..., 0] * q_dot[..., 1] - q[..., 1] * q_dot[..., 0]
         f = 1.0 - 1.0 / r
         return torch.sqrt((rd**2 + f * (l_z**2) / (r**2)).clamp(min=1e-6))
+    if system_name == "Orbital5D_3DOF":
+        r = torch.sqrt((q[..., 0] ** 2 + q[..., 1] ** 2).clamp(min=1.44))
+        kin = 0.5 * (q_dot[..., 0] ** 2 + q_dot[..., 1] ** 2 + q_dot[..., 2] ** 2)
+        return kin - 2.0 / r + 1.2 * (1.0 + 0.5 / r) * torch.log(torch.cosh(q[..., 2]))
     # Kerr: radial + frame-drag energy proxy (kinetic + effective potential norm)
     r = torch.sqrt((q[..., 0] ** 2 + q[..., 1] ** 2).clamp(min=4.84))
     rd = (q[..., 0] * q_dot[..., 0] + q[..., 1] * q_dot[..., 1]) / r
@@ -646,6 +732,40 @@ def _rk4_rollout(
     return mse, e_drift
 
 
+def _verlet_rollout(
+    accel_fn: object,
+    batch: GeneralTrajectoryBatch,
+    q_init: Tensor | None = None,
+    qd_init: Tensor | None = None,
+) -> tuple[float, float]:
+    """Symplectic Velocity-Verlet rollout returning (MSE, relative energy drift)."""
+    _, n_steps, _ = batch.q.shape
+    q = batch.q[:, 0, :].clone() if q_init is None else q_init.clone()
+    qd = batch.q_dot[:, 0, :].clone() if qd_init is None else qd_init.clone()
+    dt = batch.d_t
+
+    q_hist = [q]
+    qd_hist = [qd]
+    a_cur = _model_accel(accel_fn, q, qd)
+    for _ in range(n_steps - 1):
+        q_next = q + dt * qd + 0.5 * (dt**2) * a_cur
+        qd_half = qd + dt * a_cur
+        a_next = _model_accel(accel_fn, q_next, qd_half)
+        qd_next = qd + 0.5 * dt * (a_cur + a_next)
+        q, qd, a_cur = q_next, qd_next, a_next
+        q_hist.append(q)
+        qd_hist.append(qd)
+
+    q_pred = torch.stack(q_hist, dim=1)
+    qd_pred = torch.stack(qd_hist, dim=1)
+    mse = float(((q_pred - batch.q) ** 2).mean())
+
+    e_pred = _compute_system_energy(q_pred, qd_pred, batch.system_name)
+    e0 = e_pred[:, :1]
+    e_drift = float(((e_pred - e0).abs() / (e0.abs() + 1e-6)).mean())
+    return mse, e_drift
+
+
 def _make_splits(
     system_name: str,
     noise_std: float,
@@ -682,6 +802,15 @@ def _make_splits(
                 12, 35, (1.2, 2.0), noise_std=0.0, seed=seed + 100
             ),
         )
+    if system_name == "Orbital5D_3DOF":
+        return (
+            generate_orbital_5d_3dof(
+                20, 30, (3.5, 6.0), (-0.8, 0.8), noise_std=noise_std, seed=seed
+            ),
+            generate_orbital_5d_3dof(
+                12, 35, (2.0, 3.2), (1.2, 2.0), noise_std=0.0, seed=seed + 100
+            ),
+        )
     raise ValueError(f"Unknown system: {system_name}")
 
 
@@ -692,7 +821,7 @@ def _sswm_training_loss(
     use_invariant: bool,
     use_occam: bool = True,
 ) -> Tensor:
-    """Compute dyn + kinematic + K=2 rollout + invariant + Occam loss."""
+    """Compute dyn + kinematic + dense K=10 RK4 rollout + invariant + Occam loss."""
     q_in = sswm.denoiser(train_b.q) if use_denoiser else train_b.q
     qd_in = sswm.denoiser(train_b.q_dot) if use_denoiser else train_b.q_dot
 
@@ -704,17 +833,20 @@ def _sswm_training_loss(
     kin_res = (q_in[:, 1:] - q_in[:, :-1]) / dt - 0.5 * (qd_in[:, 1:] + qd_in[:, :-1])
     kin_loss = (kin_res**2).mean()
 
-    # Short K=2 differentiable rollout loss on subsampled windows (::10)
-    q_w = q_in[:, :-2:10, :]
-    qd_w = qd_in[:, :-2:10, :]
+    # Dense K=10 (stride 1) differentiable RK2-midpoint rollout loss from t=0..10
+    q_w = q_in[:, 0, :]
+    qd_w = qd_in[:, 0, :]
     roll_loss = torch.zeros((), device=q_in.device)
-    for step in range(1, 3):
-        qdd_w = sswm.predict_accel(q_w, qd_w)
-        qd_w = qd_w + dt * qdd_w
-        q_w = q_w + dt * qd_w
-        q_target = q_in[:, step : q_in.shape[1] - 2 + step : 10, :]
-        roll_loss = roll_loss + ((q_w - q_target) ** 2).mean()
-    roll_loss = roll_loss / 2.0
+    k_steps = min(10, q_in.shape[1] - 1)
+    for step in range(1, k_steps + 1):
+        a1 = sswm.predict_accel(q_w, qd_w)
+        q_mid = q_w + 0.5 * dt * qd_w
+        qd_mid = qd_w + 0.5 * dt * a1
+        a2 = sswm.predict_accel(q_mid, qd_mid)
+        q_w = q_w + dt * qd_mid
+        qd_w = qd_w + dt * a2
+        roll_loss = roll_loss + ((q_w - q_in[:, step, :]) ** 2).mean()
+    roll_loss = roll_loss / float(k_steps)
 
     inv_loss = sswm.invariant_loss(q_in, qd_in) if use_invariant else 0.0
     occ_loss = sswm.occam_loss(q_in) if use_occam else 0.0
@@ -745,17 +877,22 @@ def evaluate_single_run(
     system_name: str,
     noise_std: float,
     seed: int,
-    epochs: int = 280,
+    epochs: int = 160,
+    verlet_ood_batch: GeneralTrajectoryBatch | None = None,
 ) -> dict[str, dict[str, float]]:
     """Train and evaluate all 4 models on one system/noise/seed."""
     torch.manual_seed(seed)
     train_b, ood_b = _make_splits(system_name, noise_std, seed)
+    if verlet_ood_batch is not None:
+        ood_b = verlet_ood_batch
+    dof = train_b.q.shape[-1]
     q_win, qd_win = _noisy_ood_init(ood_b, noise_std, seed)
     q0_raw, qd0_raw = q_win[:, 0, :], qd_win[:, 0, :]
+    rollout_fn = _verlet_rollout if verlet_ood_batch is not None else _rk4_rollout
     out: dict[str, dict[str, float]] = {}
 
     # 1. BaselineMLP
-    mlp = GeneralBaselineMLP()
+    mlp = GeneralBaselineMLP(dof=dof)
     opt = torch.optim.AdamW(mlp.parameters(), lr=3e-3, weight_decay=1e-5)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
     for _ in range(epochs):
@@ -766,11 +903,11 @@ def evaluate_single_run(
         opt.step()
         sched.step()
     with torch.no_grad():
-        mse, ed = _rk4_rollout(mlp, ood_b, q_init=q0_raw, qd_init=qd0_raw)
+        mse, ed = rollout_fn(mlp, ood_b, q_init=q0_raw, qd_init=qd0_raw)
     out["BaselineMLP"] = {"ood_mse": mse, "energy_drift": ed}
 
     # 2. PINN (uses oracle target residual as hardcoded PDE loss)
-    pinn = GeneralPINN()
+    pinn = GeneralPINN(dof=dof)
     opt = torch.optim.AdamW(pinn.parameters(), lr=3e-3, weight_decay=1e-5)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
     for _ in range(epochs):
@@ -782,11 +919,11 @@ def evaluate_single_run(
         opt.step()
         sched.step()
     with torch.no_grad():
-        mse, ed = _rk4_rollout(pinn, ood_b, q_init=q0_raw, qd_init=qd0_raw)
+        mse, ed = rollout_fn(pinn, ood_b, q_init=q0_raw, qd_init=qd0_raw)
     out["PINN"] = {"ood_mse": mse, "energy_drift": ed}
 
     # 3. SymplecticHNN
-    hnn = GeneralSymplecticHNN()
+    hnn = GeneralSymplecticHNN(dof=dof)
     opt = torch.optim.AdamW(hnn.parameters(), lr=3e-3, weight_decay=1e-5)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
     for _ in range(epochs):
@@ -796,11 +933,11 @@ def evaluate_single_run(
         torch.nn.utils.clip_grad_norm_(hnn.parameters(), 1.0)
         opt.step()
         sched.step()
-    mse, ed = _rk4_rollout(hnn, ood_b, q_init=q0_raw, qd_init=qd0_raw)
+    mse, ed = rollout_fn(hnn, ood_b, q_init=q0_raw, qd_init=qd0_raw)
     out["SymplecticHNN"] = {"ood_mse": mse, "energy_drift": ed}
 
     # 4. GeneralSelfSupervisedWorldModel (ours, zero hardcoded PDEs)
-    sswm = GeneralSelfSupervisedWorldModel()
+    sswm = GeneralSelfSupervisedWorldModel(dof=dof)
     opt = torch.optim.AdamW(sswm.parameters(), lr=5e-3, weight_decay=1e-5)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
     for _ in range(epochs):
@@ -822,20 +959,40 @@ def evaluate_single_run(
             qd0_sswm = sswm.denoiser(qd_win)[:, 0, :]
         else:
             q0_sswm, qd0_sswm = q0_raw, qd0_raw
-    mse, ed = _rk4_rollout(sswm, ood_b, q_init=q0_sswm, qd_init=qd0_sswm)
+    mse, ed = rollout_fn(sswm, ood_b, q_init=q0_sswm, qd_init=qd0_sswm)
     out["GeneralSelfSupervisedWorldModel"] = {"ood_mse": mse, "energy_drift": ed}
     return out
+
+
+def evaluate_long_horizon_double_pendulum(
+    noise_std: float = 1e-2,
+    seed: int = 11,
+    epochs: int = 160,
+    n_steps: int = 500,
+) -> dict[str, dict[str, float]]:
+    """500-step Symplectic Velocity-Verlet long-horizon test on DoublePendulum."""
+    ood_500 = generate_double_pendulum(
+        8, n_steps, (1.2, 2.0), noise_std=0.0, seed=seed + 500
+    )
+    return evaluate_single_run(
+        "DoublePendulum",
+        noise_std=noise_std,
+        seed=seed,
+        epochs=epochs,
+        verlet_ood_batch=ood_500,
+    )
 
 
 def evaluate_ablation_run(
     system_name: str,
     noise_std: float,
     seed: int,
-    epochs: int = 280,
+    epochs: int = 160,
 ) -> dict[str, dict[str, float]]:
     """Run 5-arm ablation variants of GeneralSelfSupervisedWorldModel."""
     torch.manual_seed(seed)
     train_b, ood_b = _make_splits(system_name, noise_std, seed)
+    dof = train_b.q.shape[-1]
     q_win, qd_win = _noisy_ood_init(ood_b, noise_std, seed)
     q0_raw, qd0_raw = q_win[:, 0, :], qd_win[:, 0, :]
     variants = {
@@ -849,6 +1006,7 @@ def evaluate_ablation_run(
     for name, (use_den, use_flow, use_inv, use_occ) in variants.items():
         torch.manual_seed(seed)
         sswm = GeneralSelfSupervisedWorldModel(
+            dof=dof,
             use_denoiser=use_den,
             use_flow=use_flow,
             use_invariant_loss=use_inv,
