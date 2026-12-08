@@ -58,9 +58,10 @@ def test_general_sswm_and_ablations() -> None:
     assert res["GeneralSelfSupervisedWorldModel"]["ood_mse"] >= 0.0
     assert res["GeneralSelfSupervisedWorldModel"]["energy_drift"] >= 0.0
 
-    abl = evaluate_ablation_run("Schwarzschild", noise_std=1e-2, seed=11, epochs=30)
+    abl = evaluate_ablation_run("ThickBrane5D", noise_std=1e-2, seed=11, epochs=30)
     assert set(abl.keys()) == {
         "Full Model",
+        "w/o Occam Regularizer",
         "w/o Invariant Loss",
         "w/o Coordinate Flow",
         "w/o Latent Denoiser",

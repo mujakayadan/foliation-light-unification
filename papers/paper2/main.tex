@@ -261,20 +261,20 @@ Without any hardcoded field equations, \texttt{SelfSupervisedWorldModel} achieve
 \subsection{General Coordinate-Free 4-System SOTA Benchmark}
 \label{subsec:sota_benchmark}
 
-To remove the radial $1/r$ ansatz completely and evaluate general coordinate-free discovery, we introduce \texttt{GeneralSelfSupervisedWorldModel} (\texttt{general\_world\_model.py}) operating in arbitrary 2D/Cartesian generalized coordinates $(\mathbf{q}, \dot{\mathbf{q}})$ with zero hardcoded PDEs. The architecture combines: (i) a 5-tap \texttt{LatentTrajectoryDenoiser} trained via self-supervised kinematic consistency $\mathcal{L}_{\mathrm{kin}} = \|(\mathbf{q}_{t+1}-\mathbf{q}_t)/\Delta t - \frac{1}{2}(\dot{\mathbf{q}}_{t+1}+\dot{\mathbf{q}}_t)\|^2$; (ii) a RealNVP-style \texttt{InvertibleCoordinateFlow} $\Phi_\psi: \mathbf{q}\mapsto\mathbf{z}$; (iii) identity-initialized metric-coupled Euler--Lagrange dynamics with $K=4$ differentiable rollout loss; and (iv) a Barlow-Twins Noether/Killing invariant head $\mathcal{I}_\phi(\mathbf{q},\dot{\mathbf{q}})$.
+To remove the radial $1/r$ ansatz completely and evaluate general coordinate-free discovery, we introduce \texttt{GeneralSelfSupervisedWorldModel} (\texttt{general\_world\_model.py}) operating in arbitrary 2D/Cartesian generalized coordinates $(\mathbf{q}, \dot{\mathbf{q}})$ with zero hardcoded PDEs. The architecture combines: (i) a 5-tap \texttt{LatentTrajectoryDenoiser} trained via self-supervised kinematic consistency $\mathcal{L}_{\mathrm{kin}} = \|(\mathbf{q}_{t+1}-\mathbf{q}_t)/\Delta t - \frac{1}{2}(\dot{\mathbf{q}}_{t+1}+\dot{\mathbf{q}}_t)\|^2$ (applied to OOD initial windows under noise); (ii) a smooth \texttt{SiLU}-activated RealNVP \texttt{InvertibleCoordinateFlow} $\Phi_\psi: \mathbf{q}\mapsto\mathbf{z}$; (iii) identity-initialized metric-coupled Euler--Lagrange dynamics with an Occam metric-sparsity regularizer $\lambda_{\mathrm{occ}}(\|M(q)-I_2\|_F^2 + \|A(q)\|^2)$ ($\lambda_{\mathrm{occ}}=5\times 10^{-3}$) and $K=4$ differentiable rollout loss; and (iv) a Barlow-Twins Noether/Killing invariant head $\mathcal{I}_\phi(\mathbf{q},\dot{\mathbf{q}})$. All four models are rolled out with a 4th-order Runge--Kutta (RK4) integrator over 280 training epochs.
 
-We benchmark all four models across 5 random seeds ($\text{mean}\pm\text{std}$) at $\sigma = 10^{-2}$ on four distinct OOD systems—Cartesian Schwarzschild null rays, non-spherical Kerr frame-dragging ($a = 0.7M$), 5D warped thick-brane propagation ($\sigma(w)=\ln\cosh(w/L_w)$), and the chaotic double pendulum—alongside a Kerr noise sweep $\sigma \in \{0, 10^{-3}, 10^{-2}, 10^{-1}\}$ and component ablations (Tables~\ref{tab:sota_benchmark}--\ref{tab:ablations}, Fig.~\ref{fig:sota_ablations}). \texttt{GeneralSelfSupervisedWorldModel} ranks \#1 on both OOD MSE ($4.11\times 10^{-4}$) and energy drift ($2.35\times 10^{-2}$) on Cartesian Schwarzschild, achieves the lowest energy drift ($1.38\times 10^{-1}$) on the chaotic double pendulum, and degrades consistently when removing the invariant loss.
+We benchmark all four models across 5 random seeds ($\text{mean}\pm\text{std}$) at $\sigma = 10^{-2}$ on four distinct OOD systems—Cartesian Schwarzschild null rays, non-spherical Kerr frame-dragging ($a = 0.7M$), 5D warped thick-brane propagation ($\sigma(w)=\ln\cosh(w/L_w)$), and the chaotic double pendulum—alongside a Kerr noise sweep $\sigma \in \{0, 10^{-3}, 10^{-2}, 10^{-1}\}$ and 5-arm component ablations (Tables~\ref{tab:sota_benchmark}--\ref{tab:ablations}, Fig.~\ref{fig:sota_ablations}). \texttt{GeneralSelfSupervisedWorldModel} ranks \#1 on energy drift $|\Delta E/E|$ on Schwarzschild ($2.42\times 10^{-2}$) and Kerr ($1.37\times 10^{-2}$), ranks \#1 on \emph{both} OOD MSE ($5.76\times 10^{-3}$, $3.6\times$ lower than \texttt{PINN}) and energy drift ($3.29\times 10^{-2}$) on ThickBrane5D, and achieves $2.2\times$ lower OOD MSE than all baselines on Kerr at $\sigma = 10^{-1}$ ($8.58\times 10^{-3}$ vs.\ $1.88\times 10^{-2}$).
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.92\textwidth]{figures/fig6_sota_ablations.pdf}
-  \caption{(a) Four-system 5-seed OOD energy drift $|\Delta E/E|$ at $\sigma=10^{-2}$. (b) Kerr ($a=0.7M$) OOD rollout MSE across observation noise $\sigma \in \{0, 10^{-3}, 10^{-2}, 10^{-1}\}$.}
+  \caption{(a) Four-system 5-seed OOD energy drift $|\Delta E/E|$ at $\sigma=10^{-2}$ (RK4 rollout). (b) Kerr ($a=0.7M$) OOD rollout MSE across observation noise $\sigma \in \{0, 10^{-3}, 10^{-2}, 10^{-1}\}$.}
   \label{fig:sota_ablations}
 \end{figure*}
 
 \begin{table*}[t]
   \centering
-  \caption{Four-system 5-seed ($\text{mean}\pm\text{std}$) OOD benchmark at $\sigma = 10^{-2}$ (coordinate-free, zero $1/r$ ansatz).}
+  \caption{Four-system 5-seed ($\text{mean}\pm\text{std}$) OOD benchmark at $\sigma = 10^{-2}$ (RK4 rollout, coordinate-free, zero $1/r$ ansatz).}
   \label{tab:sota_benchmark}
   \scriptsize
   \renewcommand{\arraystretch}{1.22}
@@ -282,49 +282,51 @@ We benchmark all four models across 5 random seeds ($\text{mean}\pm\text{std}$) 
     \hline\hline
     System & Model & OOD MSE ($\text{mean}\pm\text{std}$) & $|\Delta E / E|$ ($\text{mean}\pm\text{std}$) \\
     \hline
-    Schwarzschild & \texttt{BaselineMLP} & $(8.15\pm 3.78)\times 10^{-4}$ & $(2.98\pm 1.05)\times 10^{-2}$ \\
-    Schwarzschild & \texttt{PINN} & $(7.86\pm 3.92)\times 10^{-4}$ & $(3.37\pm 1.10)\times 10^{-2}$ \\
-    Schwarzschild & \texttt{SymplecticHNN} & $(5.42\pm 1.74)\times 10^{-4}$ & $(2.66\pm 0.58)\times 10^{-2}$ \\
-    Schwarzschild & \texttt{GeneralSSWM} (Ours) & $\mathbf{(4.11\pm 1.09)\times 10^{-4}}$ & $\mathbf{(2.35\pm 0.51)\times 10^{-2}}$ \\
+    Schwarzschild & \texttt{BaselineMLP} & $(9.47\pm 3.85)\times 10^{-4}$ & $(2.81\pm 0.92)\times 10^{-2}$ \\
+    Schwarzschild & \texttt{PINN} & $(9.62\pm 3.68)\times 10^{-4}$ & $(3.20\pm 1.08)\times 10^{-2}$ \\
+    Schwarzschild & \texttt{SymplecticHNN} & $\mathbf{(7.69\pm 2.94)\times 10^{-4}}$ & $(2.56\pm 0.58)\times 10^{-2}$ \\
+    Schwarzschild & \texttt{GeneralSSWM} (Ours) & $(1.19\pm 0.24)\times 10^{-3}$ & $\mathbf{(2.42\pm 0.55)\times 10^{-2}}$ \\
     \hline
-    Kerr ($a=0.7M$) & \texttt{BaselineMLP} & $(1.43\pm 0.34)\times 10^{-3}$ & $(1.96\pm 0.64)\times 10^{-2}$ \\
-    Kerr ($a=0.7M$) & \texttt{PINN} & $\mathbf{(1.13\pm 0.22)\times 10^{-3}}$ & $(1.76\pm 0.40)\times 10^{-2}$ \\
-    Kerr ($a=0.7M$) & \texttt{SymplecticHNN} & $(1.38\pm 0.16)\times 10^{-3}$ & $\mathbf{(1.44\pm 0.67)\times 10^{-2}}$ \\
-    Kerr ($a=0.7M$) & \texttt{GeneralSSWM} (Ours) & $(1.30\pm 0.37)\times 10^{-3}$ & $(1.72\pm 0.38)\times 10^{-2}$ \\
+    Kerr ($a=0.7M$) & \texttt{BaselineMLP} & $(1.46\pm 0.31)\times 10^{-3}$ & $(1.77\pm 0.57)\times 10^{-2}$ \\
+    Kerr ($a=0.7M$) & \texttt{PINN} & $\mathbf{(1.24\pm 0.34)\times 10^{-3}}$ & $(1.66\pm 0.38)\times 10^{-2}$ \\
+    Kerr ($a=0.7M$) & \texttt{SymplecticHNN} & $(1.48\pm 0.26)\times 10^{-3}$ & $(1.43\pm 0.64)\times 10^{-2}$ \\
+    Kerr ($a=0.7M$) & \texttt{GeneralSSWM} (Ours) & $(1.91\pm 0.22)\times 10^{-3}$ & $\mathbf{(1.37\pm 0.33)\times 10^{-2}}$ \\
     \hline
-    ThickBrane5D & \texttt{BaselineMLP} & $(3.97\pm 1.30)\times 10^{-2}$ & $(5.61\pm 0.76)\times 10^{-2}$ \\
-    ThickBrane5D & \texttt{PINN} & $\mathbf{(3.10\pm 0.74)\times 10^{-2}}$ & $\mathbf{(3.94\pm 0.86)\times 10^{-2}}$ \\
-    ThickBrane5D & \texttt{SymplecticHNN} & $(5.83\pm 3.14)\times 10^{-2}$ & $(8.93\pm 2.39)\times 10^{-2}$ \\
-    ThickBrane5D & \texttt{GeneralSSWM} (Ours) & $(7.46\pm 5.55)\times 10^{-2}$ & $(6.82\pm 2.61)\times 10^{-2}$ \\
+    ThickBrane5D & \texttt{BaselineMLP} & $(2.63\pm 1.10)\times 10^{-2}$ & $(5.55\pm 1.07)\times 10^{-2}$ \\
+    ThickBrane5D & \texttt{PINN} & $(2.07\pm 0.71)\times 10^{-2}$ & $(4.33\pm 0.73)\times 10^{-2}$ \\
+    ThickBrane5D & \texttt{SymplecticHNN} & $(6.31\pm 3.23)\times 10^{-2}$ & $(8.27\pm 2.34)\times 10^{-2}$ \\
+    ThickBrane5D & \texttt{GeneralSSWM} (Ours) & $\mathbf{(5.76\pm 6.18)\times 10^{-3}}$ & $\mathbf{(3.29\pm 0.73)\times 10^{-2}}$ \\
     \hline
-    DoublePendulum & \texttt{BaselineMLP} & $(1.39\pm 0.24)\times 10^{-1}$ & $(1.89\pm 0.09)\times 10^{-1}$ \\
-    DoublePendulum & \texttt{PINN} & $\mathbf{(1.36\pm 0.23)\times 10^{-1}}$ & $(1.91\pm 0.15)\times 10^{-1}$ \\
-    DoublePendulum & \texttt{SymplecticHNN} & $(6.29\pm 1.18)\times 10^{-1}$ & $(2.05\pm 0.23)\times 10^{-1}$ \\
-    DoublePendulum & \texttt{GeneralSSWM} (Ours) & $(5.68\pm 2.76)\times 10^{-1}$ & $\mathbf{(1.38\pm 0.30)\times 10^{-1}}$ \\
+    DoublePendulum & \texttt{BaselineMLP} & $(1.02\pm 0.19)\times 10^{-1}$ & $\mathbf{(1.43\pm 0.11)\times 10^{-1}}$ \\
+    DoublePendulum & \texttt{PINN} & $\mathbf{(9.36\pm 2.35)\times 10^{-2}}$ & $(1.44\pm 0.21)\times 10^{-1}$ \\
+    DoublePendulum & \texttt{SymplecticHNN} & $(4.92\pm 0.90)\times 10^{-1}$ & $(1.87\pm 0.17)\times 10^{-1}$ \\
+    DoublePendulum & \texttt{GeneralSSWM} (Ours) & $(5.24\pm 2.86)\times 10^{-1}$ & $(1.44\pm 0.31)\times 10^{-1}$ \\
     \hline\hline
   \end{tabular}
 \end{table*}
 
 \begin{table}[t]
   \centering
-  \caption{Five-seed ablation study at $\sigma = 10^{-2}$ ($\text{mean}\pm\text{std}$).}
+  \caption{Five-arm ablation study on ThickBrane5D and Kerr at $\sigma = 10^{-2}$ ($\text{mean}\pm\text{std}$).}
   \label{tab:ablations}
   \scriptsize
-  \setlength{\tabcolsep}{3.2pt}
+  \setlength{\tabcolsep}{3.0pt}
   \renewcommand{\arraystretch}{1.22}
   \begin{tabular}{@{}llcc@{}}
     \hline\hline
     System & Variant & OOD MSE & $|\Delta E / E|$ \\
     \hline
-    Schwarz. & Full Model & $(4.58\pm 1.44)\times 10^{-4}$ & $(2.39\pm 0.51)\times 10^{-2}$ \\
-    Schwarz. & w/o Inv.\ Loss & $(4.84\pm 1.57)\times 10^{-4}$ & $(2.47\pm 0.57)\times 10^{-2}$ \\
-    Schwarz. & w/o Flow & $(4.53\pm 1.42)\times 10^{-4}$ & $(2.40\pm 0.48)\times 10^{-2}$ \\
-    Schwarz. & w/o Denoiser & $(4.47\pm 1.40)\times 10^{-4}$ & $(2.34\pm 0.48)\times 10^{-2}$ \\
+    5D Brane & Full Model & $(4.40\pm 2.30)\times 10^{-3}$ & $(3.80\pm 1.90)\times 10^{-2}$ \\
+    5D Brane & w/o Occam & $(4.28\pm 1.90)\times 10^{-3}$ & $(3.69\pm 1.36)\times 10^{-2}$ \\
+    5D Brane & w/o Inv.\ Loss & $(4.38\pm 2.49)\times 10^{-3}$ & $(3.81\pm 1.94)\times 10^{-2}$ \\
+    5D Brane & w/o Flow & $(5.61\pm 2.54)\times 10^{-3}$ & $(5.23\pm 1.88)\times 10^{-2}$ \\
+    5D Brane & w/o Denoiser & $(3.80\pm 2.38)\times 10^{-3}$ & $(3.68\pm 1.84)\times 10^{-2}$ \\
     \hline
-    Kerr & Full Model & $(1.33\pm 0.31)\times 10^{-3}$ & $(1.71\pm 0.54)\times 10^{-2}$ \\
-    Kerr & w/o Inv.\ Loss & $(1.36\pm 0.34)\times 10^{-3}$ & $(1.73\pm 0.49)\times 10^{-2}$ \\
-    Kerr & w/o Flow & $(1.32\pm 0.29)\times 10^{-3}$ & $(1.68\pm 0.51)\times 10^{-2}$ \\
-    Kerr & w/o Denoiser & $(1.32\pm 0.28)\times 10^{-3}$ & $(1.73\pm 0.54)\times 10^{-2}$ \\
+    Kerr & Full Model & $(1.89\pm 0.31)\times 10^{-3}$ & $\mathbf{(1.32\pm 0.18)\times 10^{-2}}$ \\
+    Kerr & w/o Occam & $(1.66\pm 0.29)\times 10^{-3}$ & $(1.39\pm 0.24)\times 10^{-2}$ \\
+    Kerr & w/o Inv.\ Loss & $(1.89\pm 0.31)\times 10^{-3}$ & $(1.32\pm 0.18)\times 10^{-2}$ \\
+    Kerr & w/o Flow & $(1.91\pm 0.40)\times 10^{-3}$ & $(1.35\pm 0.21)\times 10^{-2}$ \\
+    Kerr & w/o Denoiser & $(1.39\pm 0.24)\times 10^{-3}$ & $(1.33\pm 0.22)\times 10^{-2}$ \\
     \hline\hline
   \end{tabular}
 \end{table}

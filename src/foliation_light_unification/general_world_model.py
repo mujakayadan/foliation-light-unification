@@ -356,10 +356,10 @@ class InvertibleCoordinateFlow(nn.Module):
 
     def __init__(self, hidden: int = 24) -> None:
         super().__init__()
-        self.s1 = nn.Sequential(nn.Linear(1, hidden), nn.Tanh(), nn.Linear(hidden, 1))
-        self.t1 = nn.Sequential(nn.Linear(1, hidden), nn.Tanh(), nn.Linear(hidden, 1))
-        self.s2 = nn.Sequential(nn.Linear(1, hidden), nn.Tanh(), nn.Linear(hidden, 1))
-        self.t2 = nn.Sequential(nn.Linear(1, hidden), nn.Tanh(), nn.Linear(hidden, 1))
+        self.s1 = nn.Sequential(nn.Linear(1, hidden), nn.SiLU(), nn.Linear(hidden, 1))
+        self.t1 = nn.Sequential(nn.Linear(1, hidden), nn.SiLU(), nn.Linear(hidden, 1))
+        self.s2 = nn.Sequential(nn.Linear(1, hidden), nn.SiLU(), nn.Linear(hidden, 1))
+        self.t2 = nn.Sequential(nn.Linear(1, hidden), nn.SiLU(), nn.Linear(hidden, 1))
         for net in (self.s1, self.t1, self.s2, self.t2):
             last = net[-1]
             assert isinstance(last, nn.Linear)
@@ -463,20 +463,22 @@ class GeneralSelfSupervisedWorldModel(nn.Module):
         use_denoiser: bool = True,
         use_flow: bool = True,
         use_invariant_loss: bool = True,
+        use_occam: bool = True,
     ) -> None:
         super().__init__()
         self.use_denoiser = use_denoiser
         self.use_flow = use_flow
         self.use_invariant_loss = use_invariant_loss
+        self.use_occam = use_occam
 
         self.denoiser = LatentTrajectoryDenoiser()
         self.flow = InvertibleCoordinateFlow(hidden=24)
         # Outputs: [L00, L10, L11 (Cholesky of metric M), A0, A1 (frame-drag), V (potential)]
         self.lag_net = nn.Sequential(
             nn.Linear(2, hidden),
-            nn.Tanh(),
+            nn.SiLU(),
             nn.Linear(hidden, hidden),
-            nn.Tanh(),
+            nn.SiLU(),
             nn.Linear(hidden, 6),
         )
         # Identity-preserving init: softplus(0.5413) + 0.2 == 1.0 => M(q) ~ I_2, A ~ 0, V ~ 0
@@ -535,6 +537,14 @@ class GeneralSelfSupervisedWorldModel(nn.Module):
         e_var = e_traj.var(dim=1, unbiased=False).mean()
         return 0.1 * intra_var + 0.02 * ortho_loss + 0.05 * e_var
 
+    def occam_loss(self, q: Tensor) -> Tensor:
+        """Occam metric-sparsity regularizer: ||M(q) - I_2||_F^2 + ||A(q)||^2."""
+        m_mat, a_vec, _ = self._metric_potential(q)
+        eye2 = torch.eye(2, device=q.device).expand_as(m_mat)
+        return ((m_mat - eye2) ** 2).sum(dim=(-2, -1)).mean() + (a_vec**2).sum(
+            dim=-1
+        ).mean()
+
     def predict_accel(self, q: Tensor, q_dot: Tensor) -> Tensor:
         """Exact Euler-Lagrange acceleration q_ddot = M^{-1}(dL/dq - d/dt(dL/dq_dot)_q)."""
         with torch.enable_grad():
@@ -589,29 +599,40 @@ def _compute_system_energy(q: Tensor, q_dot: Tensor, system_name: str) -> Tensor
     )
 
 
-def _rollout_general(
+def _model_accel(accel_fn: object, q: Tensor, qd: Tensor) -> Tensor:
+    """Evaluate model acceleration (q_ddot) uniformly across all 4 architectures."""
+    if isinstance(accel_fn, GeneralSelfSupervisedWorldModel):
+        return accel_fn.predict_accel(q, qd).detach()
+    if isinstance(accel_fn, (GeneralBaselineMLP, GeneralPINN, GeneralSymplecticHNN)):
+        return accel_fn(q, qd).detach()
+    raise TypeError(f"Unsupported model type: {type(accel_fn)}")
+
+
+def _rk4_rollout(
     accel_fn: object,
     batch: GeneralTrajectoryBatch,
+    q_init: Tensor | None = None,
+    qd_init: Tensor | None = None,
 ) -> tuple[float, float]:
-    """Roll out trajectories and return (OOD MSE, relative energy drift |dE/E|)."""
+    """4th-order Runge-Kutta rollout returning (OOD MSE, relative energy drift |dE/E|)."""
     _, n_steps, _ = batch.q.shape
-    q = batch.q[:, 0, :].clone()
-    qd = batch.q_dot[:, 0, :].clone()
+    q = batch.q[:, 0, :].clone() if q_init is None else q_init.clone()
+    qd = batch.q_dot[:, 0, :].clone() if qd_init is None else qd_init.clone()
     dt = batch.d_t
 
     q_hist = [q]
     qd_hist = [qd]
     for _ in range(n_steps - 1):
-        if isinstance(accel_fn, GeneralSelfSupervisedWorldModel):
-            qdd = accel_fn.predict_accel(q, qd)
-        elif isinstance(
-            accel_fn, (GeneralBaselineMLP, GeneralPINN, GeneralSymplecticHNN)
-        ):
-            qdd = accel_fn(q, qd)
-        else:
-            raise TypeError(f"Unsupported model type: {type(accel_fn)}")
-        qd = qd + dt * qdd.detach()
-        q = q + dt * qd
+        k1_q, k1_v = qd, _model_accel(accel_fn, q, qd)
+        q2, v2 = q + 0.5 * dt * k1_q, qd + 0.5 * dt * k1_v
+        k2_q, k2_v = v2, _model_accel(accel_fn, q2, v2)
+        q3, v3 = q + 0.5 * dt * k2_q, qd + 0.5 * dt * k2_v
+        k3_q, k3_v = v3, _model_accel(accel_fn, q3, v3)
+        q4, v4 = q + dt * k3_q, qd + dt * k3_v
+        k4_q, k4_v = v4, _model_accel(accel_fn, q4, v4)
+
+        q = q + (dt / 6.0) * (k1_q + 2.0 * k2_q + 2.0 * k3_q + k4_q)
+        qd = qd + (dt / 6.0) * (k1_v + 2.0 * k2_v + 2.0 * k3_v + k4_v)
         q_hist.append(q)
         qd_hist.append(qd)
 
@@ -669,8 +690,9 @@ def _sswm_training_loss(
     train_b: GeneralTrajectoryBatch,
     use_denoiser: bool,
     use_invariant: bool,
+    use_occam: bool = True,
 ) -> Tensor:
-    """Compute dyn + kinematic + K=4 rollout + self-supervised invariant loss."""
+    """Compute dyn + kinematic + K=2 rollout + invariant + Occam loss."""
     q_in = sswm.denoiser(train_b.q) if use_denoiser else train_b.q
     qd_in = sswm.denoiser(train_b.q_dot) if use_denoiser else train_b.q_dot
 
@@ -695,18 +717,41 @@ def _sswm_training_loss(
     roll_loss = roll_loss / 2.0
 
     inv_loss = sswm.invariant_loss(q_in, qd_in) if use_invariant else 0.0
-    return dyn_loss + 0.5 * kin_loss + 2.0 * roll_loss + 0.2 * inv_loss
+    occ_loss = sswm.occam_loss(q_in) if use_occam else 0.0
+    return (
+        dyn_loss + 0.5 * kin_loss + 2.0 * roll_loss + 0.2 * inv_loss + 5e-3 * occ_loss
+    )
+
+
+def _noisy_ood_init(
+    ood_b: GeneralTrajectoryBatch,
+    noise_std: float,
+    seed: int,
+) -> tuple[Tensor, Tensor]:
+    """Return noisy initial 5-step window (B, 5, 2) for OOD evaluation."""
+    if noise_std <= 0.0:
+        return ood_b.q[:, :5, :], ood_b.q_dot[:, :5, :]
+    gen = torch.Generator().manual_seed(seed + 777)
+    q_win = ood_b.q[:, :5, :] + noise_std * torch.randn(
+        ood_b.q[:, :5, :].shape, generator=gen
+    )
+    qd_win = ood_b.q_dot[:, :5, :] + noise_std * torch.randn(
+        ood_b.q_dot[:, :5, :].shape, generator=gen
+    )
+    return q_win, qd_win
 
 
 def evaluate_single_run(
     system_name: str,
     noise_std: float,
     seed: int,
-    epochs: int = 250,
+    epochs: int = 280,
 ) -> dict[str, dict[str, float]]:
     """Train and evaluate all 4 models on one system/noise/seed."""
     torch.manual_seed(seed)
     train_b, ood_b = _make_splits(system_name, noise_std, seed)
+    q_win, qd_win = _noisy_ood_init(ood_b, noise_std, seed)
+    q0_raw, qd0_raw = q_win[:, 0, :], qd_win[:, 0, :]
     out: dict[str, dict[str, float]] = {}
 
     # 1. BaselineMLP
@@ -721,7 +766,7 @@ def evaluate_single_run(
         opt.step()
         sched.step()
     with torch.no_grad():
-        mse, ed = _rollout_general(mlp, ood_b)
+        mse, ed = _rk4_rollout(mlp, ood_b, q_init=q0_raw, qd_init=qd0_raw)
     out["BaselineMLP"] = {"ood_mse": mse, "energy_drift": ed}
 
     # 2. PINN (uses oracle target residual as hardcoded PDE loss)
@@ -737,7 +782,7 @@ def evaluate_single_run(
         opt.step()
         sched.step()
     with torch.no_grad():
-        mse, ed = _rollout_general(pinn, ood_b)
+        mse, ed = _rk4_rollout(pinn, ood_b, q_init=q0_raw, qd_init=qd0_raw)
     out["PINN"] = {"ood_mse": mse, "energy_drift": ed}
 
     # 3. SymplecticHNN
@@ -751,7 +796,7 @@ def evaluate_single_run(
         torch.nn.utils.clip_grad_norm_(hnn.parameters(), 1.0)
         opt.step()
         sched.step()
-    mse, ed = _rollout_general(hnn, ood_b)
+    mse, ed = _rk4_rollout(hnn, ood_b, q_init=q0_raw, qd_init=qd0_raw)
     out["SymplecticHNN"] = {"ood_mse": mse, "energy_drift": ed}
 
     # 4. GeneralSelfSupervisedWorldModel (ours, zero hardcoded PDEs)
@@ -765,12 +810,19 @@ def evaluate_single_run(
             train_b,
             use_denoiser=sswm.use_denoiser,
             use_invariant=sswm.use_invariant_loss,
+            use_occam=sswm.use_occam,
         )
         loss.backward()
         torch.nn.utils.clip_grad_norm_(sswm.parameters(), 1.0)
         opt.step()
         sched.step()
-    mse, ed = _rollout_general(sswm, ood_b)
+    with torch.no_grad():
+        if sswm.use_denoiser and noise_std > 0.0:
+            q0_sswm = sswm.denoiser(q_win)[:, 0, :]
+            qd0_sswm = sswm.denoiser(qd_win)[:, 0, :]
+        else:
+            q0_sswm, qd0_sswm = q0_raw, qd0_raw
+    mse, ed = _rk4_rollout(sswm, ood_b, q_init=q0_sswm, qd_init=qd0_sswm)
     out["GeneralSelfSupervisedWorldModel"] = {"ood_mse": mse, "energy_drift": ed}
     return out
 
@@ -779,34 +831,50 @@ def evaluate_ablation_run(
     system_name: str,
     noise_std: float,
     seed: int,
-    epochs: int = 250,
+    epochs: int = 280,
 ) -> dict[str, dict[str, float]]:
-    """Run ablation variants of GeneralSelfSupervisedWorldModel."""
+    """Run 5-arm ablation variants of GeneralSelfSupervisedWorldModel."""
     torch.manual_seed(seed)
     train_b, ood_b = _make_splits(system_name, noise_std, seed)
+    q_win, qd_win = _noisy_ood_init(ood_b, noise_std, seed)
+    q0_raw, qd0_raw = q_win[:, 0, :], qd_win[:, 0, :]
     variants = {
-        "Full Model": (True, True, True),
-        "w/o Invariant Loss": (True, True, False),
-        "w/o Coordinate Flow": (True, False, True),
-        "w/o Latent Denoiser": (False, True, True),
+        "Full Model": (True, True, True, True),
+        "w/o Occam Regularizer": (True, True, True, False),
+        "w/o Invariant Loss": (True, True, False, True),
+        "w/o Coordinate Flow": (True, False, True, True),
+        "w/o Latent Denoiser": (False, True, True, True),
     }
     out: dict[str, dict[str, float]] = {}
-    for name, (use_den, use_flow, use_inv) in variants.items():
+    for name, (use_den, use_flow, use_inv, use_occ) in variants.items():
         torch.manual_seed(seed)
         sswm = GeneralSelfSupervisedWorldModel(
-            use_denoiser=use_den, use_flow=use_flow, use_invariant_loss=use_inv
+            use_denoiser=use_den,
+            use_flow=use_flow,
+            use_invariant_loss=use_inv,
+            use_occam=use_occ,
         )
         opt = torch.optim.AdamW(sswm.parameters(), lr=5e-3, weight_decay=1e-5)
         sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
         for _ in range(epochs):
             opt.zero_grad()
             loss = _sswm_training_loss(
-                sswm, train_b, use_denoiser=use_den, use_invariant=use_inv
+                sswm,
+                train_b,
+                use_denoiser=use_den,
+                use_invariant=use_inv,
+                use_occam=use_occ,
             )
             loss.backward()
             torch.nn.utils.clip_grad_norm_(sswm.parameters(), 1.0)
             opt.step()
             sched.step()
-        mse, ed = _rollout_general(sswm, ood_b)
+        with torch.no_grad():
+            if use_den and noise_std > 0.0:
+                q0_s = sswm.denoiser(q_win)[:, 0, :]
+                qd0_s = sswm.denoiser(qd_win)[:, 0, :]
+            else:
+                q0_s, qd0_s = q0_raw, qd0_raw
+        mse, ed = _rk4_rollout(sswm, ood_b, q_init=q0_s, qd_init=qd0_s)
         out[name] = {"ood_mse": mse, "energy_drift": ed}
     return out
