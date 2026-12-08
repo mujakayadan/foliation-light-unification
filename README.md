@@ -1,57 +1,129 @@
-# Foliation Light Unification
+<h1 align="center">foliation-light-unification</h1>
 
-Higher-dimensional light, foliation-preserving unification, and self-supervised physics discovery.
+<p align="center">
+  <em>Higher-dimensional light kinematics · 11D foliation unification · Self-supervised neural world-model discovery</em>
+</p>
 
-This Python 3.12 application is managed with
-[uv](https://docs.astral.sh/uv/).
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-%3E%3D3.12-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python >= 3.12" />
+  <img src="https://img.shields.io/badge/PyTorch-2.15-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch 2.15" />
+  <img src="https://img.shields.io/badge/LaTeX-pdflatex%20%2B%20biber-008080?style=for-the-badge&logo=latex&logoColor=white" alt="LaTeX" />
+  <img src="https://img.shields.io/badge/GitHub%20Actions-CI%20%2B%20Blog%20Sync-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions" />
+  <img src="https://img.shields.io/badge/License-MIT-FE428E?style=for-the-badge" alt="MIT License" />
+</p>
 
-## Setup
+---
+
+This repository pairs two peer-reviewed-style theoretical physics manuscripts with a reproducible Python 3.12 and PyTorch codebase. It formalizes higher-dimensional static-light and foliation-induced time hypotheses, proves their exact astrophysical and quantum-optical no-go boundaries, and benchmarks a self-supervised neural world model that discovers conservation laws and gravitational optical slowdown directly from noisy trajectories without hardcoded PDEs.
+
+## What is inside
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Paper 1: 5D Static Foliation Electrodynamics</h3>
+      <p>Formalizes static higher-dimensional light, relational Page-Wootters time, quantum-optical no-go bounds (<code>g^(2)(0) = 0</code>, Bell nonlocality), LHAASO/Fermi-LAT/MAGIC GRB limits, and the 11D <code>Diff_F</code> unification roadmap.</p>
+      <p><a href="papers/paper1/main.pdf"><code>papers/paper1/main.pdf</code></a> · <a href="papers/paper1/main.tex"><code>main.tex</code></a></p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>Paper 2: 11D Unification &amp; World-Model Discovery</h3>
+      <p>Derives <code>K_7/Z_2</code> orbifold anomaly cancellation, 1-loop Horava-Lifshitz RG flow, curved-sphere double piercing, Schwarzschild Shapiro delay, and a 4-way PyTorch neural world-model benchmark.</p>
+      <p><a href="papers/paper2/main.pdf"><code>papers/paper2/main.pdf</code></a> · <a href="papers/paper2/main.tex"><code>main.tex</code></a></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Self-Supervised Neural World Model</h3>
+      <p>Compares <code>BaselineMLP</code>, <code>PINN</code>, <code>SymplecticHNN</code>, and <code>SelfSupervisedWorldModel</code> on out-of-distribution strong-curvature trajectories under Gaussian noise, with zero hardcoded equations in the learner.</p>
+      <p><a href="src/foliation_light_unification/neural_world_model.py"><code>neural_world_model.py</code></a> · <a href="experiments/run_benchmark.py"><code>run_benchmark.py</code></a></p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>Analytical &amp; Numerical Verification</h3>
+      <p>Verifies SI dimensional consistency, high-precision astrophysical GRB bounds, 1PN/2PN Shapiro delays, and 4D Standard Model anomaly sums across all 13 theorem suites in pytest.</p>
+      <p><a href="src/foliation_light_unification/verify_paper1.py"><code>verify_paper1.py</code></a> · <a href="src/foliation_light_unification/verify_paper2.py"><code>verify_paper2.py</code></a></p>
+    </td>
+  </tr>
+</table>
+
+## Neural world-model benchmark
+
+All four PyTorch models are trained on weak-field curved-brane null trajectories (`r_0 in [4, 8] r_s`) and evaluated **out-of-distribution** in the strong-curvature regime (`r_0 in [2.2, 3.8] r_s`). Full JSON metrics live in [`experiments/benchmark_results.json`](experiments/benchmark_results.json).
+
+| Model | Hardcoded PDEs | OOD MSE (`sigma = 0`) | Energy Drift `|dE/E|` (`sigma = 0`) | OOD MSE (`sigma = 1e-2`) | Metric MAE (`sigma = 0`) |
+| --- | --- | --- | --- | --- | --- |
+| `BaselineMLP` | No | `1.28e-04` | `3.11e-02` | `9.79e-05` | `n/a` |
+| `PINN` | Yes | `1.29e-04` | `2.80e-02` | `6.48e-05` | `n/a` |
+| `SymplecticHNN` | No (Hamiltonian prior) | `3.91e-04` | `1.39e-02` | `4.44e-04` | `n/a` |
+| `SelfSupervisedWorldModel` | No (invariant loss) | **`3.19e-06`** | **`2.17e-03`** | **`1.95e-05`** | **`1.96e-03`** |
+
+## Quick start
+
+Managed with [uv](https://docs.astral.sh/uv/) and Python `>= 3.12`.
 
 ```shell
+# 1. Install dependencies and git hooks
 uv sync
 uv run pre-commit install
-```
 
-
-## Run
-
-```shell
+# 2. Run all theorem verifications and the discovery demo
 uv run python src/foliation_light_unification/main.py
+
+# 3. Run the 4-way PyTorch benchmark (writes experiments/benchmark_results.json)
+uv run python experiments/run_benchmark.py
+
+# 4. Run lint, typecheck, and pytest suite
+uv run ruff check . && uv run ty check && uv run pytest
 ```
 
+## Architecture and pipeline
 
-## Quality checks
+Pushing updates under `papers/**` to `main` triggers [`notify-blog.yml`](.github/workflows/notify-blog.yml), which dispatches a `paper-updated` event to `mujakayadan/blog-mujakayadan` so both manuscripts rebuild and deploy automatically.
 
-```shell
-uv run pre-commit run --all-files
-uv run pytest
+```mermaid
+flowchart LR
+  A[Trajectory & Theory Suites] --> B[verify_paper1.py / verify_paper2.py]
+  A --> C[neural_world_model.py + run_benchmark.py]
+  B --> D[papers/paper1/main.tex -> main.pdf]
+  C --> E[papers/paper2/main.tex -> main.pdf]
+  D --> F[notify-blog.yml]
+  E --> F
+  F -->|repository_dispatch: paper-updated| G[blog-mujakayadan]
 ```
 
-## Agent integrations
+## Repository layout
 
-`AGENTS.md` contains the shared project guidance.
+```text
+foliation-light-unification/
+├── .github/workflows/
+│   ├── ci.yml                              # Lint, typecheck, and pytest on PRs and main
+│   └── notify-blog.yml                     # Dispatches paper-updated to blog-mujakayadan
+├── experiments/
+│   ├── run_benchmark.py                    # 4-way PyTorch OOD and noise benchmark runner
+│   └── benchmark_results.json              # Recorded metrics across sigma in {0, 1e-3, 1e-2}
+├── papers/
+│   ├── paper1/                             # 5D-SFED manuscript, figures, refs.bib, and notes
+│   └── paper2/                             # 11D unification + ML discovery manuscript and figures
+├── src/foliation_light_unification/
+│   ├── main.py                             # CLI entrypoint running verifications + discovery
+│   ├── neural_world_model.py               # BaselineMLP, PINN, SymplecticHNN, SelfSupervisedWorldModel
+│   ├── verify_paper1.py                    # Paper 1 dimensional, GRB, and hierarchy checks
+│   ├── verify_paper2.py                    # Paper 2 anomaly, RG, piercing, and Shapiro checks
+│   └── world_model_discovery.py            # Pure-Python self-supervised invariant discovery demo
+└── tests/
+    ├── test_neural_world_model.py          # PyTorch dataset, OOD, and metric-recovery tests
+    ├── test_papers.py                      # Theorem suite verification tests
+    └── test_smoke.py                       # CLI smoke tests
+```
 
-Additional files were generated for: cursor, claude, codex.
+<details>
+<summary>Development details, agent setup, and template updates</summary>
 
-
-
-MCP configuration contains server URLs only and stores no credentials. Sign in
-through each selected client when prompted.
-
-
-- Context7 provides current library documentation.
-
-
-- GitHub MCP uses the full server endpoint and can perform write operations.
-  Review tool approvals carefully and use the narrowest account permissions
-  suitable for the repository.
-
-
-
-## Apply template updates
-
-Commit local changes, then run:
+- **Pre-commit hooks.** Run `uv run pre-commit run --all-files` to execute `ruff`, `ruff-format`, `ty`, `uv-lock`, and file-hygiene checks.
+- **Agent guidance.** Shared instructions live in [`AGENTS.md`](AGENTS.md), with client configs for Cursor, Claude Code, and Codex.
+- **Template updates.** Pull upstream Copier template improvements after committing local changes:
 
 ```shell
 uvx copier update --trust
 ```
+
+</details>
