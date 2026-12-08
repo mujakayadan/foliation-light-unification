@@ -176,10 +176,24 @@ Contrast PINNs (hardcoded PDE residuals) with a self-supervised neural physics e
 Mean-centering $\ln\dot{\phi} + p\ln r$ and differencing $f_\theta(r_i)\dot{t}_i - f_\theta(r_0)\dot{t}_0 = 0$ eliminates unknown trajectory constants $\ln L_z$ and $E_\infty$, yielding a convex least-squares problem whose unique global minimum recovers $p=2$ and $f_\theta(r) = 1 - r_s/r$. Applying the Gullstrand--Painlev\'e Jacobian $dt_{\mathrm{GP}}/dr = \sqrt{r_s/r}/(1 - r_s/r)$ maps $g_{rr}^{\mathrm{Sch}} = -(1-r_s/r)^{-1}$ to $g_{rr}^{\mathrm{GP}} = -1$. However, $(r,r_s)\mapsto(\kappa r,\kappa r_s)$ leaves $r_s/r$ invariant, proving scale-fixing priors cannot be inferred from dimensionless ratios alone.
 \end{proof}
 
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/fig4_sphere_piercing.jpg}
+  \caption{Conceptual illustration of curved-brane double piercing (Theorem~\ref{thm:piercing}) and gravitational lapse warping (Theorem~\ref{thm:shapiro}): a static higher-dimensional light ray intersects a curved 2-sphere/3-brane at two distinct entry and exit points, while local curvature induces optical slowdown.}
+  \label{fig:sphere_piercing}
+\end{figure}
+
 \section{Numerical Verification and Discovery Results}
 \label{sec:results}
 
-All five theorems and the self-supervised discovery engine were verified in Python (\texttt{verify\_paper2.py} and \texttt{world\_model\_discovery.py}), summarized in Table~\ref{tab:paper2_results}. With zero hardcoded equations, the self-supervised learner recovered $p_{\mathrm{ang}} = 2.000000$ (relative std $1.23\times 10^{-16}$) and $f_\theta(r) = 1 - 1.000000/r$ (Killing-energy relative std $1.14\times 10^{-16}$).
+All five theorems and the self-supervised discovery engine were verified in Python (\texttt{verify\_paper2.py} and \texttt{world\_model\_discovery.py}), summarized in Table~\ref{tab:paper2_results} and plotted in Figs.~\ref{fig:discovery_shapiro}--\ref{fig:sphere_piercing}. With zero hardcoded equations, the self-supervised learner recovered $p_{\mathrm{ang}} = 2.000000$ (relative std $1.23\times 10^{-16}$) and $f_\theta(r) = 1 - 1.000000/r$ (Killing-energy relative std $1.14\times 10^{-16}$).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig3_discovery_shapiro.pdf}
+  \caption{(a) Self-supervised discovery of the Schwarzschild effective optical slowdown $c_{\mathrm{eff}}(r)/c_0 = 1 - r_s/r$ from raw curved-brane trajectories (Theorem~\ref{thm:discovery}), matching exact general relativity. (b) One-loop Ho\v{r}ava--Lifshitz RG flow $\lambda(\mu)$ approaching the Lorentz-invariant infrared fixed point $\lambda = 1$ (Theorem~\ref{thm:rg}).}
+  \label{fig:discovery_shapiro}
+\end{figure*}
 
 \begin{table}[t]
   \centering
