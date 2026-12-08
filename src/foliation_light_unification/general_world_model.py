@@ -26,16 +26,34 @@ import torch
 from torch import Tensor, nn
 
 
+def resolve_device(device: torch.device | None = None) -> torch.device:
+    """Return explicit device or auto-detect CUDA if available."""
+    if device is not None:
+        return device
+    return torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+
 @dataclass(frozen=True)
 class GeneralTrajectoryBatch:
-    """Generalized 2D coordinate trajectory batch of shape (batch, steps, 2)."""
+    """Generalized d-DOF coordinate trajectory batch of shape (batch, steps, dof)."""
 
-    q: Tensor  # (B, T, 2)
-    q_dot: Tensor  # (B, T, 2)
-    q_ddot: Tensor  # (B, T, 2)
+    q: Tensor  # (B, T, dof)
+    q_dot: Tensor  # (B, T, dof)
+    q_ddot: Tensor  # (B, T, dof)
     energy: Tensor  # (B, T) ground-truth conserved energy along trajectory
     d_t: float
     system_name: str
+
+    def to(self, device: torch.device) -> GeneralTrajectoryBatch:
+        """Move all tensors in the batch to the target device."""
+        return GeneralTrajectoryBatch(
+            q=self.q.to(device),
+            q_dot=self.q_dot.to(device),
+            q_ddot=self.q_ddot.to(device),
+            energy=self.energy.to(device),
+            d_t=self.d_t,
+            system_name=self.system_name,
+        )
 
 
 def _rk4_step(
@@ -650,7 +668,20 @@ class GeneralSelfSupervisedWorldModel(nn.Module):
                 )[0]
                 coriolis.append((dp_k_dq * q_dot).sum(dim=-1))
             rhs = dl_dq - torch.stack(coriolis, dim=-1)
-            q_ddot = torch.linalg.solve(m_mat, rhs.unsqueeze(-1)).squeeze(-1)
+            if self.dof == 2:
+                a00 = m_mat[..., 0, 0]
+                a01 = m_mat[..., 0, 1]
+                a11 = m_mat[..., 1, 1]
+                det = (a00 * a11 - a01**2).clamp(min=1e-6)
+                q_ddot = torch.stack(
+                    [
+                        (a11 * rhs[..., 0] - a01 * rhs[..., 1]) / det,
+                        (-a01 * rhs[..., 0] + a00 * rhs[..., 1]) / det,
+                    ],
+                    dim=-1,
+                )
+            else:
+                q_ddot = torch.linalg.solve(m_mat, rhs.unsqueeze(-1)).squeeze(-1)
         return q_ddot
 
 
@@ -820,8 +851,10 @@ def _sswm_training_loss(
     use_denoiser: bool,
     use_invariant: bool,
     use_occam: bool = True,
+    k_rollout: int = 10,
+    include_rollout: bool = True,
 ) -> Tensor:
-    """Compute dyn + kinematic + dense K=10 RK4 rollout + invariant + Occam loss."""
+    """Compute dyn + kinematic + dense K-step RK2 rollout + invariant + Occam loss."""
     q_in = sswm.denoiser(train_b.q) if use_denoiser else train_b.q
     qd_in = sswm.denoiser(train_b.q_dot) if use_denoiser else train_b.q_dot
 
@@ -833,20 +866,21 @@ def _sswm_training_loss(
     kin_res = (q_in[:, 1:] - q_in[:, :-1]) / dt - 0.5 * (qd_in[:, 1:] + qd_in[:, :-1])
     kin_loss = (kin_res**2).mean()
 
-    # Dense K=10 (stride 1) differentiable RK2-midpoint rollout loss from t=0..10
-    q_w = q_in[:, 0, :]
-    qd_w = qd_in[:, 0, :]
     roll_loss = torch.zeros((), device=q_in.device)
-    k_steps = min(10, q_in.shape[1] - 1)
-    for step in range(1, k_steps + 1):
-        a1 = sswm.predict_accel(q_w, qd_w)
-        q_mid = q_w + 0.5 * dt * qd_w
-        qd_mid = qd_w + 0.5 * dt * a1
-        a2 = sswm.predict_accel(q_mid, qd_mid)
-        q_w = q_w + dt * qd_mid
-        qd_w = qd_w + dt * a2
-        roll_loss = roll_loss + ((q_w - q_in[:, step, :]) ** 2).mean()
-    roll_loss = roll_loss / float(k_steps)
+    if include_rollout:
+        # Dense K-step (stride 1) differentiable RK2-midpoint rollout loss from t=0..K
+        q_w = q_in[:, 0, :]
+        qd_w = qd_in[:, 0, :]
+        k_steps = min(k_rollout, q_in.shape[1] - 1)
+        for step in range(1, k_steps + 1):
+            a1 = sswm.predict_accel(q_w, qd_w)
+            q_mid = q_w + 0.5 * dt * qd_w
+            qd_mid = qd_w + 0.5 * dt * a1
+            a2 = sswm.predict_accel(q_mid, qd_mid)
+            q_w = q_w + dt * qd_mid
+            qd_w = qd_w + dt * a2
+            roll_loss = roll_loss + ((q_w - q_in[:, step, :]) ** 2).mean()
+        roll_loss = roll_loss / float(k_steps)
 
     inv_loss = sswm.invariant_loss(q_in, qd_in) if use_invariant else 0.0
     occ_loss = sswm.occam_loss(q_in) if use_occam else 0.0
@@ -879,20 +913,29 @@ def evaluate_single_run(
     seed: int,
     epochs: int = 160,
     verlet_ood_batch: GeneralTrajectoryBatch | None = None,
+    device: torch.device | None = None,
+    k_rollout: int = 10,
+    roll_every: int = 1,
 ) -> dict[str, dict[str, float]]:
     """Train and evaluate all 4 models on one system/noise/seed."""
+    dev = resolve_device(device)
     torch.manual_seed(seed)
-    train_b, ood_b = _make_splits(system_name, noise_std, seed)
+    train_b_cpu, ood_b_cpu = _make_splits(system_name, noise_std, seed)
     if verlet_ood_batch is not None:
-        ood_b = verlet_ood_batch
-    dof = train_b.q.shape[-1]
-    q_win, qd_win = _noisy_ood_init(ood_b, noise_std, seed)
+        ood_b_cpu = verlet_ood_batch
+    dof = train_b_cpu.q.shape[-1]
+    q_win_cpu, qd_win_cpu = _noisy_ood_init(ood_b_cpu, noise_std, seed)
+
+    train_b = train_b_cpu.to(dev)
+    ood_b = ood_b_cpu.to(dev)
+    q_win = q_win_cpu.to(dev)
+    qd_win = qd_win_cpu.to(dev)
     q0_raw, qd0_raw = q_win[:, 0, :], qd_win[:, 0, :]
     rollout_fn = _verlet_rollout if verlet_ood_batch is not None else _rk4_rollout
     out: dict[str, dict[str, float]] = {}
 
     # 1. BaselineMLP
-    mlp = GeneralBaselineMLP(dof=dof)
+    mlp = GeneralBaselineMLP(dof=dof).to(dev)
     opt = torch.optim.AdamW(mlp.parameters(), lr=3e-3, weight_decay=1e-5)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
     for _ in range(epochs):
@@ -907,7 +950,7 @@ def evaluate_single_run(
     out["BaselineMLP"] = {"ood_mse": mse, "energy_drift": ed}
 
     # 2. PINN (uses oracle target residual as hardcoded PDE loss)
-    pinn = GeneralPINN(dof=dof)
+    pinn = GeneralPINN(dof=dof).to(dev)
     opt = torch.optim.AdamW(pinn.parameters(), lr=3e-3, weight_decay=1e-5)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
     for _ in range(epochs):
@@ -923,7 +966,7 @@ def evaluate_single_run(
     out["PINN"] = {"ood_mse": mse, "energy_drift": ed}
 
     # 3. SymplecticHNN
-    hnn = GeneralSymplecticHNN(dof=dof)
+    hnn = GeneralSymplecticHNN(dof=dof).to(dev)
     opt = torch.optim.AdamW(hnn.parameters(), lr=3e-3, weight_decay=1e-5)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
     for _ in range(epochs):
@@ -937,10 +980,10 @@ def evaluate_single_run(
     out["SymplecticHNN"] = {"ood_mse": mse, "energy_drift": ed}
 
     # 4. GeneralSelfSupervisedWorldModel (ours, zero hardcoded PDEs)
-    sswm = GeneralSelfSupervisedWorldModel(dof=dof)
+    sswm = GeneralSelfSupervisedWorldModel(dof=dof).to(dev)
     opt = torch.optim.AdamW(sswm.parameters(), lr=5e-3, weight_decay=1e-5)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
-    for _ in range(epochs):
+    for ep in range(epochs):
         opt.zero_grad()
         loss = _sswm_training_loss(
             sswm,
@@ -948,6 +991,8 @@ def evaluate_single_run(
             use_denoiser=sswm.use_denoiser,
             use_invariant=sswm.use_invariant_loss,
             use_occam=sswm.use_occam,
+            k_rollout=k_rollout,
+            include_rollout=(ep % roll_every == 0),
         )
         loss.backward()
         torch.nn.utils.clip_grad_norm_(sswm.parameters(), 1.0)

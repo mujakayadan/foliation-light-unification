@@ -1,0 +1,69 @@
+{
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 5070",
+  "epochs": 600,
+  "k_rollout": 15,
+  "noise_std": 0.01,
+  "seeds": [
+    11,
+    22,
+    33,
+    44,
+    55
+  ],
+  "wall_clock_seconds": 631.2105274999049,
+  "results": {
+    "Schwarzschild": {
+      "BaselineMLP": {
+        "ood_mse_mean": 0.000870956783182919,
+        "ood_mse_std": 0.00039508532437974186,
+        "energy_drift_mean": 0.026147552020847797,
+        "energy_drift_std": 0.008043499300325375
+      },
+      "PINN": {
+        "ood_mse_mean": 0.0008722212514840066,
+        "ood_mse_std": 0.0003054528052810526,
+        "energy_drift_mean": 0.029062936082482338,
+        "energy_drift_std": 0.009067935905534239
+      },
+      "SymplecticHNN": {
+        "ood_mse_mean": 0.0007282167382072658,
+        "ood_mse_std": 0.0002933076540135356,
+        "energy_drift_mean": 0.023618358746171,
+        "energy_drift_std": 0.0057056718791098065
+      },
+      "GeneralSelfSupervisedWorldModel": {
+        "ood_mse_mean": 0.001329844957217574,
+        "ood_mse_std": 0.0002277545998308173,
+        "energy_drift_mean": 0.021877140551805497,
+        "energy_drift_std": 0.0052804274842679945
+      }
+    },
+    "Kerr": {
+      "BaselineMLP": {
+        "ood_mse_mean": 0.0013230251148343085,
+        "ood_mse_std": 0.0002167617647452623,
+        "energy_drift_mean": 0.015768483467400073,
+        "energy_drift_std": 0.004235531020878321
+      },
+      "PINN": {
+        "ood_mse_mean": 0.0011899076402187348,
+        "ood_mse_std": 0.000308431811782906,
+        "energy_drift_mean": 0.015754029899835587,
+        "energy_drift_std": 0.003567073327424906
+      },
+      "SymplecticHNN": {
+        "ood_mse_mean": 0.0014350376557558775,
+        "ood_mse_std": 0.000262859905735966,
+        "energy_drift_mean": 0.014380075223743915,
+        "energy_drift_std": 0.006187639358794231
+      },
+      "GeneralSelfSupervisedWorldModel": {
+        "ood_mse_mean": 0.0019864164292812347,
+        "ood_mse_std": 0.00030490445722252004,
+        "energy_drift_mean": 0.014393589086830616,
+        "energy_drift_std": 0.0020649926805360965
+      }
+    }
+  }
+}
