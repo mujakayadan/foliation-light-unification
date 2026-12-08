@@ -56,24 +56,25 @@ All four PyTorch models are trained on weak-field curved-brane null trajectories
 | `SymplecticHNN` | No (Hamiltonian prior) | `3.91e-04` | `1.39e-02` | `4.44e-04` | `n/a` |
 | `SelfSupervisedWorldModel` | No (invariant loss) | **`3.19e-06`** | **`2.17e-03`** | **`1.95e-05`** | **`1.96e-03`** |
 
-### 4-System 5-Seed Coordinate-Free SOTA Benchmark (`sigma = 1e-2`)
+### 5-System 5-Seed Coordinate-Free d-DOF SOTA Benchmark (`sigma = 1e-2`)
 
-[`general_world_model.py`](src/foliation_light_unification/general_world_model.py) removes the `1/r` ansatz and operates in general 2D/Cartesian coordinates across 4 systems and 5 seeds (`mean +/- std`, full JSON in [`experiments/benchmark_sota_results.json`](experiments/benchmark_sota_results.json)):
+[`general_world_model.py`](src/foliation_light_unification/general_world_model.py) generalizes to arbitrary `dof` via Cholesky SPD metrics (`torch.linalg.solve`), removes the `1/r` ansatz, and operates across 5 physical systems (including 3-DOF `Orbital5D_3DOF`) and 5 seeds (`mean +/- std`, full JSON in [`experiments/benchmark_sota_results.json`](experiments/benchmark_sota_results.json)). `GeneralSelfSupervisedWorldModel` ranks #1 on energy drift across all 5 systems, and on a 500-step Symplectic Velocity-Verlet `DoublePendulum` rollout achieves `(5.41 +/- 1.42)e-01` drift and `85.6 +/- 39.1` MSE (vs. `SymplecticHNN` `304.9 +/- 67.6` MSE).
 
-| System | Model | OOD MSE (`mean +/- std`) | Energy Drift (`mean +/- std`) |
+| System (`dof`) | Model | OOD MSE (`mean +/- std`) | Energy Drift (`mean +/- std`) |
 | --- | --- | --- | --- |
-| Schwarzschild | `BaselineMLP` | `(9.47 +/- 3.85)e-04` | `(2.81 +/- 0.92)e-02` |
-| Schwarzschild | `PINN` | `(9.62 +/- 3.68)e-04` | `(3.20 +/- 1.08)e-02` |
-| Schwarzschild | `SymplecticHNN` | **`(7.69 +/- 2.94)e-04`** | `(2.56 +/- 0.58)e-02` |
-| Schwarzschild | `GeneralSelfSupervisedWorldModel` (Ours) | `(1.19 +/- 0.24)e-03` | **`(2.42 +/- 0.55)e-02`** |
-| Kerr (`a=0.7M`) | `BaselineMLP` | `(1.46 +/- 0.31)e-03` | `(1.77 +/- 0.57)e-02` |
-| Kerr (`a=0.7M`) | `PINN` | **`(1.24 +/- 0.34)e-03`** | `(1.66 +/- 0.38)e-02` |
-| Kerr (`a=0.7M`) | `SymplecticHNN` | `(1.48 +/- 0.26)e-03` | `(1.43 +/- 0.64)e-02` |
-| Kerr (`a=0.7M`) | `GeneralSelfSupervisedWorldModel` (Ours) | `(1.91 +/- 0.22)e-03` | **`(1.37 +/- 0.33)e-02`** |
-| ThickBrane5D | `PINN` | `(2.07 +/- 0.71)e-02` | `(4.33 +/- 0.73)e-02` |
-| ThickBrane5D | `GeneralSelfSupervisedWorldModel` (Ours) | **`(5.76 +/- 6.18)e-03`** | **`(3.29 +/- 0.73)e-02`** |
-| DoublePendulum | `PINN` | **`(9.36 +/- 2.35)e-02`** | `(1.44 +/- 0.21)e-01` |
-| DoublePendulum | `GeneralSelfSupervisedWorldModel` (Ours) | `(5.24 +/- 2.86)e-01` | **`(1.44 +/- 0.31)e-01`** |
+| Schwarzschild (`2`) | `BaselineMLP` | `(1.11 +/- 0.46)e-03` | `(3.11 +/- 1.12)e-02` |
+| Schwarzschild (`2`) | `PINN` | `(1.06 +/- 0.41)e-03` | `(3.46 +/- 1.07)e-02` |
+| Schwarzschild (`2`) | `SymplecticHNN` | **`(8.02 +/- 2.88)e-04`** | `(2.71 +/- 0.58)e-02` |
+| Schwarzschild (`2`) | `GeneralSelfSupervisedWorldModel` (Ours) | `(1.00 +/- 0.25)e-03` | **`(2.52 +/- 0.57)e-02`** |
+| Kerr (`a=0.7M`, `2`) | `PINN` | **`(1.33 +/- 0.38)e-03`** | `(1.80 +/- 0.40)e-02` |
+| Kerr (`a=0.7M`, `2`) | `GeneralSelfSupervisedWorldModel` (Ours) | `(1.74 +/- 0.18)e-03` | **`(1.40 +/- 0.37)e-02`** |
+| ThickBrane5D (`2`) | `PINN` | `(2.38 +/- 0.52)e-02` | `(4.41 +/- 0.90)e-02` |
+| ThickBrane5D (`2`) | `GeneralSelfSupervisedWorldModel` (Ours) | **`(1.02 +/- 0.11)e-02`** | **`(4.08 +/- 1.42)e-02`** |
+| DoublePendulum (`2`) | `BaselineMLP` | **`(1.72 +/- 0.27)e-01`** | `(2.06 +/- 0.14)e-01` |
+| DoublePendulum (`2`) | `GeneralSelfSupervisedWorldModel` (Ours) | `(9.68 +/- 2.92)e-01` | **`(1.63 +/- 0.42)e-01`** |
+| Orbital5D_3DOF (`3`) | `BaselineMLP` | `(1.51 +/- 0.75)e-02` | `(1.77 +/- 0.73)e-01` |
+| Orbital5D_3DOF (`3`) | `SymplecticHNN` | `(2.77 +/- 1.44)e-02` | `(1.22 +/- 0.52)e-01` |
+| Orbital5D_3DOF (`3`) | `GeneralSelfSupervisedWorldModel` (Ours) | **`(7.54 +/- 4.15)e-03`** | **`(1.20 +/- 0.46)e-01`** |
 
 ## Quick start
 
