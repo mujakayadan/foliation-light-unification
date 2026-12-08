@@ -42,7 +42,7 @@ def main() -> None:
     systems_results: dict[str, dict[str, dict[str, float]]] = {}
     for sys_name in systems:
         runs = [
-            evaluate_single_run(sys_name, noise_std=1e-2, seed=s, epochs=160)
+            evaluate_single_run(sys_name, noise_std=1e-2, seed=s, epochs=280)
             for s in seeds
         ]
         systems_results[sys_name] = _aggregate(runs)
@@ -52,17 +52,17 @@ def main() -> None:
     noise_results: dict[str, dict[str, dict[str, float]]] = {}
     for sigma in [0.0, 1e-3, 1e-2, 1e-1]:
         runs = [
-            evaluate_single_run("Kerr", noise_std=sigma, seed=s, epochs=160)
+            evaluate_single_run("Kerr", noise_std=sigma, seed=s, epochs=280)
             for s in seeds
         ]
         noise_results[f"sigma_{sigma:g}"] = _aggregate(runs)
         print(f"Completed 5-seed Kerr noise: sigma={sigma:g}", flush=True)
 
-    # Ablation study (5 seeds on Kerr + Schwarzschild at sigma = 1e-2)
+    # 5-arm Ablation study (5 seeds on ThickBrane5D + Kerr at sigma = 1e-2)
     ablation_results: dict[str, dict[str, dict[str, float]]] = {}
-    for sys_name in ["Schwarzschild", "Kerr"]:
+    for sys_name in ["ThickBrane5D", "Kerr"]:
         runs = [
-            evaluate_ablation_run(sys_name, noise_std=1e-2, seed=s, epochs=160)
+            evaluate_ablation_run(sys_name, noise_std=1e-2, seed=s, epochs=280)
             for s in seeds
         ]
         ablation_results[sys_name] = _aggregate(runs)

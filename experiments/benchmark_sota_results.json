@@ -9,266 +9,278 @@
   "systems_sigma_1e-2": {
     "Schwarzschild": {
       "BaselineMLP": {
-        "ood_mse_mean": 0.0008153216273058206,
-        "ood_mse_std": 0.0003779684853890339,
-        "energy_drift_mean": 0.029828190989792346,
-        "energy_drift_std": 0.010508753165510589
+        "ood_mse_mean": 0.0009468425123486668,
+        "ood_mse_std": 0.0003849488555827449,
+        "energy_drift_mean": 0.02805814240127802,
+        "energy_drift_std": 0.009248529735428156
       },
       "PINN": {
-        "ood_mse_mean": 0.0007863762613851577,
-        "ood_mse_std": 0.0003924183167989046,
-        "energy_drift_mean": 0.03373772278428078,
-        "energy_drift_std": 0.01096698492344984
+        "ood_mse_mean": 0.0009616797789931298,
+        "ood_mse_std": 0.00036837981493259656,
+        "energy_drift_mean": 0.03196937739849091,
+        "energy_drift_std": 0.010775038557978569
       },
       "SymplecticHNN": {
-        "ood_mse_mean": 0.0005418647429905832,
-        "ood_mse_std": 0.00017427185215774594,
-        "energy_drift_mean": 0.026637523621320724,
-        "energy_drift_std": 0.005822075968240384
+        "ood_mse_mean": 0.000769238657085225,
+        "ood_mse_std": 0.0002944071764811216,
+        "energy_drift_mean": 0.02557620145380497,
+        "energy_drift_std": 0.005813959888985538
       },
       "GeneralSelfSupervisedWorldModel": {
-        "ood_mse_mean": 0.00041108341829385606,
-        "ood_mse_std": 0.00010906588346023646,
-        "energy_drift_mean": 0.023489593900740145,
-        "energy_drift_std": 0.005060177471018877
+        "ood_mse_mean": 0.001188271737191826,
+        "ood_mse_std": 0.00023676952953439776,
+        "energy_drift_mean": 0.024217469058930872,
+        "energy_drift_std": 0.005508826157664454
       }
     },
     "Kerr": {
       "BaselineMLP": {
-        "ood_mse_mean": 0.0014340380323119462,
-        "ood_mse_std": 0.00034325485225367337,
-        "energy_drift_mean": 0.019638797827064992,
-        "energy_drift_std": 0.0064271065996685615
+        "ood_mse_mean": 0.0014550463063642382,
+        "ood_mse_std": 0.0003111329016770162,
+        "energy_drift_mean": 0.017655672691762447,
+        "energy_drift_std": 0.005702168035291757
       },
       "PINN": {
-        "ood_mse_mean": 0.0011314566014334559,
-        "ood_mse_std": 0.00022315441168451936,
-        "energy_drift_mean": 0.017594792135059833,
-        "energy_drift_std": 0.003957076859871973
+        "ood_mse_mean": 0.001243510632775724,
+        "ood_mse_std": 0.00033733907956050334,
+        "energy_drift_mean": 0.01664935052394867,
+        "energy_drift_std": 0.0038480305405212277
       },
       "SymplecticHNN": {
-        "ood_mse_mean": 0.0013812565244734286,
-        "ood_mse_std": 0.00016413145474888997,
-        "energy_drift_mean": 0.01442279601469636,
-        "energy_drift_std": 0.006656096564120108
+        "ood_mse_mean": 0.0014773908304050564,
+        "ood_mse_std": 0.0002582564042149015,
+        "energy_drift_mean": 0.014323498401790858,
+        "energy_drift_std": 0.0064316274142784445
       },
       "GeneralSelfSupervisedWorldModel": {
-        "ood_mse_mean": 0.0012979312450625002,
-        "ood_mse_std": 0.00036737007164393503,
-        "energy_drift_mean": 0.01724318601191044,
-        "energy_drift_std": 0.0038122018555599743
+        "ood_mse_mean": 0.001909604901447892,
+        "ood_mse_std": 0.00022041622226784326,
+        "energy_drift_mean": 0.013663715869188308,
+        "energy_drift_std": 0.0032843234570451353
       }
     },
     "ThickBrane5D": {
       "BaselineMLP": {
-        "ood_mse_mean": 0.03968850001692772,
-        "ood_mse_std": 0.013000642629603258,
-        "energy_drift_mean": 0.056085605174303055,
-        "energy_drift_std": 0.007624379541996008
+        "ood_mse_mean": 0.026339007914066313,
+        "ood_mse_std": 0.011020999875923688,
+        "energy_drift_mean": 0.055478813499212264,
+        "energy_drift_std": 0.010719722906776759
       },
       "PINN": {
-        "ood_mse_mean": 0.030982232466340066,
-        "ood_mse_std": 0.0074402931036506486,
-        "energy_drift_mean": 0.03936245925724506,
-        "energy_drift_std": 0.008599999731499133
+        "ood_mse_mean": 0.02070942223072052,
+        "ood_mse_std": 0.007109834562566707,
+        "energy_drift_mean": 0.043293199688196185,
+        "energy_drift_std": 0.00732243233633785
       },
       "SymplecticHNN": {
-        "ood_mse_mean": 0.05828963462263346,
-        "ood_mse_std": 0.0313676210736205,
-        "energy_drift_mean": 0.08930412158370019,
-        "energy_drift_std": 0.02391087597435736
+        "ood_mse_mean": 0.06305097043514252,
+        "ood_mse_std": 0.032269636665475505,
+        "energy_drift_mean": 0.08270323351025581,
+        "energy_drift_std": 0.0234275975903131
       },
       "GeneralSelfSupervisedWorldModel": {
-        "ood_mse_mean": 0.07458185441792012,
-        "ood_mse_std": 0.055544522799647285,
-        "energy_drift_mean": 0.06823042631149293,
-        "energy_drift_std": 0.026126004021419787
+        "ood_mse_mean": 0.005764328711666167,
+        "ood_mse_std": 0.006180316910271984,
+        "energy_drift_mean": 0.032893721386790274,
+        "energy_drift_std": 0.007317890890698721
       }
     },
     "DoublePendulum": {
       "BaselineMLP": {
-        "ood_mse_mean": 0.13880794644355773,
-        "ood_mse_std": 0.02375012319435427,
-        "energy_drift_mean": 0.1889233708381653,
-        "energy_drift_std": 0.00931306640638539
+        "ood_mse_mean": 0.10240794569253922,
+        "ood_mse_std": 0.018586292602863867,
+        "energy_drift_mean": 0.1430312931537628,
+        "energy_drift_std": 0.011222667855779496
       },
       "PINN": {
-        "ood_mse_mean": 0.13584477305412293,
-        "ood_mse_std": 0.022631588172190988,
-        "energy_drift_mean": 0.1911155879497528,
-        "energy_drift_std": 0.015448383994350385
+        "ood_mse_mean": 0.09355883374810219,
+        "ood_mse_std": 0.023467491951229925,
+        "energy_drift_mean": 0.14386626780033113,
+        "energy_drift_std": 0.021384640221313613
       },
       "SymplecticHNN": {
-        "ood_mse_mean": 0.628646844625473,
-        "ood_mse_std": 0.11843696001714864,
-        "energy_drift_mean": 0.20532650649547576,
-        "energy_drift_std": 0.022976531010161422
+        "ood_mse_mean": 0.4922351598739624,
+        "ood_mse_std": 0.09025439669902514,
+        "energy_drift_mean": 0.18741062879562378,
+        "energy_drift_std": 0.017271239131615247
       },
       "GeneralSelfSupervisedWorldModel": {
-        "ood_mse_mean": 0.5684653878211975,
-        "ood_mse_std": 0.275565546472382,
-        "energy_drift_mean": 0.13810798823833464,
-        "energy_drift_std": 0.029646708794912074
+        "ood_mse_mean": 0.524490911513567,
+        "ood_mse_std": 0.28649158094695604,
+        "energy_drift_mean": 0.14374001026153566,
+        "energy_drift_std": 0.03110865433393035
       }
     }
   },
   "kerr_noise_sweep": {
     "sigma_0": {
       "BaselineMLP": {
-        "ood_mse_mean": 0.0014344023424200715,
-        "ood_mse_std": 0.00034336599696648066,
-        "energy_drift_mean": 0.01963720712810755,
-        "energy_drift_std": 0.006424793850046588
+        "ood_mse_mean": 0.0013242017710581421,
+        "ood_mse_std": 0.00021913647598316392,
+        "energy_drift_mean": 0.01764976102858782,
+        "energy_drift_std": 0.005623166534414657
       },
       "PINN": {
-        "ood_mse_mean": 0.0011308592744171619,
-        "ood_mse_std": 0.0002226941771280677,
-        "energy_drift_mean": 0.01760029010474682,
-        "energy_drift_std": 0.003934713647352018
+        "ood_mse_mean": 0.0010885002091526985,
+        "ood_mse_std": 0.0001985770801373419,
+        "energy_drift_mean": 0.01671168692409992,
+        "energy_drift_std": 0.0039207276170793465
       },
       "SymplecticHNN": {
-        "ood_mse_mean": 0.0013808828080073,
-        "ood_mse_std": 0.00016450389274689307,
-        "energy_drift_mean": 0.014415167178958655,
-        "energy_drift_std": 0.006651771972098357
+        "ood_mse_mean": 0.0013635778101161121,
+        "ood_mse_std": 0.0001678616182779975,
+        "energy_drift_mean": 0.014348021615296603,
+        "energy_drift_std": 0.006335751338335814
       },
       "GeneralSelfSupervisedWorldModel": {
-        "ood_mse_mean": 0.0012916213017888367,
-        "ood_mse_std": 0.0003676660659684976,
-        "energy_drift_mean": 0.01719689927995205,
-        "energy_drift_std": 0.0038129317833476145
+        "ood_mse_mean": 0.0012749767629429698,
+        "ood_mse_std": 0.00016313316587857329,
+        "energy_drift_mean": 0.01400098968297243,
+        "energy_drift_std": 0.0034330223925247106
       }
     },
     "sigma_0.001": {
       "BaselineMLP": {
-        "ood_mse_mean": 0.001434380514547229,
-        "ood_mse_std": 0.0003433572904872112,
-        "energy_drift_mean": 0.01963762193918228,
-        "energy_drift_std": 0.006424771045528202
+        "ood_mse_mean": 0.0013210168806836009,
+        "ood_mse_std": 0.00022312479964717942,
+        "energy_drift_mean": 0.0176504485309124,
+        "energy_drift_std": 0.005630893405867807
       },
       "PINN": {
-        "ood_mse_mean": 0.0011309060966596008,
-        "ood_mse_std": 0.00022271861384610687,
-        "energy_drift_mean": 0.017600000463426115,
-        "energy_drift_std": 0.003937010484606956
+        "ood_mse_mean": 0.0010876804823055863,
+        "ood_mse_std": 0.00021103858226962627,
+        "energy_drift_mean": 0.01670534685254097,
+        "energy_drift_std": 0.003914020751203904
       },
       "SymplecticHNN": {
-        "ood_mse_mean": 0.0013809228781610726,
-        "ood_mse_std": 0.0001644796204352628,
-        "energy_drift_mean": 0.014415956567972898,
-        "energy_drift_std": 0.006652208894264216
+        "ood_mse_mean": 0.0013586857123300434,
+        "ood_mse_std": 0.0001728652462147503,
+        "energy_drift_mean": 0.014345557242631913,
+        "energy_drift_std": 0.006345705291188945
       },
       "GeneralSelfSupervisedWorldModel": {
-        "ood_mse_mean": 0.001291618321556598,
-        "ood_mse_std": 0.00036795465687458677,
-        "energy_drift_mean": 0.017187044396996497,
-        "energy_drift_std": 0.003806686971968178
+        "ood_mse_mean": 0.0013516851235181094,
+        "ood_mse_std": 0.00014787150959073796,
+        "energy_drift_mean": 0.013925194926559924,
+        "energy_drift_std": 0.0034069004081644697
       }
     },
     "sigma_0.01": {
       "BaselineMLP": {
-        "ood_mse_mean": 0.0014340380323119462,
-        "ood_mse_std": 0.00034325485225367337,
-        "energy_drift_mean": 0.019638797827064992,
-        "energy_drift_std": 0.0064271065996685615
+        "ood_mse_mean": 0.0014550463063642382,
+        "ood_mse_std": 0.0003111329016770162,
+        "energy_drift_mean": 0.017655672691762447,
+        "energy_drift_std": 0.005702168035291757
       },
       "PINN": {
-        "ood_mse_mean": 0.0011314566014334559,
-        "ood_mse_std": 0.00022315441168451936,
-        "energy_drift_mean": 0.017594792135059833,
-        "energy_drift_std": 0.003957076859871973
+        "ood_mse_mean": 0.001243510632775724,
+        "ood_mse_std": 0.00033733907956050334,
+        "energy_drift_mean": 0.01664935052394867,
+        "energy_drift_std": 0.0038480305405212277
       },
       "SymplecticHNN": {
-        "ood_mse_mean": 0.0013812565244734286,
-        "ood_mse_std": 0.00016413145474888997,
-        "energy_drift_mean": 0.01442279601469636,
-        "energy_drift_std": 0.006656096564120108
+        "ood_mse_mean": 0.0014773908304050564,
+        "ood_mse_std": 0.0002582564042149015,
+        "energy_drift_mean": 0.014323498401790858,
+        "energy_drift_std": 0.0064316274142784445
       },
       "GeneralSelfSupervisedWorldModel": {
-        "ood_mse_mean": 0.0012979312450625002,
-        "ood_mse_std": 0.00036737007164393503,
-        "energy_drift_mean": 0.01724318601191044,
-        "energy_drift_std": 0.0038122018555599743
+        "ood_mse_mean": 0.001909604901447892,
+        "ood_mse_std": 0.00022041622226784326,
+        "energy_drift_mean": 0.013663715869188308,
+        "energy_drift_std": 0.0032843234570451353
       }
     },
     "sigma_0.1": {
       "BaselineMLP": {
-        "ood_mse_mean": 0.0014231110690161586,
-        "ood_mse_std": 0.0003409655761087823,
-        "energy_drift_mean": 0.019466407969594,
-        "energy_drift_std": 0.006681039903019043
+        "ood_mse_mean": 0.018927151896059514,
+        "ood_mse_std": 0.0032408545350189983,
+        "energy_drift_mean": 0.01779716070741415,
+        "energy_drift_std": 0.006432456449837011
       },
       "PINN": {
-        "ood_mse_mean": 0.0011360283009707929,
-        "ood_mse_std": 0.00022436000630890603,
-        "energy_drift_mean": 0.017308514565229416,
-        "energy_drift_std": 0.00406959266779115
+        "ood_mse_mean": 0.018922572024166584,
+        "ood_mse_std": 0.0035519604782289654,
+        "energy_drift_mean": 0.01642984263598919,
+        "energy_drift_std": 0.002873731333194067
       },
       "SymplecticHNN": {
-        "ood_mse_mean": 0.0013867777306586504,
-        "ood_mse_std": 0.00015592449514157425,
-        "energy_drift_mean": 0.014496925286948681,
-        "energy_drift_std": 0.00667271050387274
+        "ood_mse_mean": 0.018790268525481223,
+        "ood_mse_std": 0.0032765854026340843,
+        "energy_drift_mean": 0.014657085575163365,
+        "energy_drift_std": 0.006801614695971012
       },
       "GeneralSelfSupervisedWorldModel": {
-        "ood_mse_mean": 0.0021590362070128323,
-        "ood_mse_std": 0.0009592375531287926,
-        "energy_drift_mean": 0.021817578934133053,
-        "energy_drift_std": 0.007329602040824029
+        "ood_mse_mean": 0.008581212628632784,
+        "ood_mse_std": 0.0022325497319553083,
+        "energy_drift_mean": 0.013910624198615551,
+        "energy_drift_std": 0.0031369108123696404
       }
     }
   },
   "ablations_sigma_1e-2": {
-    "Schwarzschild": {
+    "ThickBrane5D": {
       "Full Model": {
-        "ood_mse_mean": 0.0004578355059493333,
-        "ood_mse_std": 0.0001437271222932708,
-        "energy_drift_mean": 0.023932936415076256,
-        "energy_drift_std": 0.005124408623905541
+        "ood_mse_mean": 0.0044012889731675385,
+        "ood_mse_std": 0.002304746395766682,
+        "energy_drift_mean": 0.037998848408460614,
+        "energy_drift_std": 0.01897255085800596
+      },
+      "w/o Occam Regularizer": {
+        "ood_mse_mean": 0.00428176480345428,
+        "ood_mse_std": 0.0018967369357687416,
+        "energy_drift_mean": 0.036944813653826715,
+        "energy_drift_std": 0.013621537015484166
       },
       "w/o Invariant Loss": {
-        "ood_mse_mean": 0.00048421807878185064,
-        "ood_mse_std": 0.0001571570023671476,
-        "energy_drift_mean": 0.02470901422202587,
-        "energy_drift_std": 0.00565348463416189
+        "ood_mse_mean": 0.004384552128612995,
+        "ood_mse_std": 0.002489966871880234,
+        "energy_drift_mean": 0.03809012174606323,
+        "energy_drift_std": 0.019448417427407542
       },
       "w/o Coordinate Flow": {
-        "ood_mse_mean": 0.0004525529482634738,
-        "ood_mse_std": 0.0001420034634793242,
-        "energy_drift_mean": 0.024012889340519906,
-        "energy_drift_std": 0.004839893434579902
+        "ood_mse_mean": 0.005606585461646318,
+        "ood_mse_std": 0.0025378992756117146,
+        "energy_drift_mean": 0.05231870375573635,
+        "energy_drift_std": 0.01884554289132172
       },
       "w/o Latent Denoiser": {
-        "ood_mse_mean": 0.0004474280314752832,
-        "ood_mse_std": 0.00013964149152034637,
-        "energy_drift_mean": 0.023444118723273278,
-        "energy_drift_std": 0.004776639916549942
+        "ood_mse_mean": 0.0037961709080263973,
+        "ood_mse_std": 0.0023759668629078122,
+        "energy_drift_mean": 0.03677553758025169,
+        "energy_drift_std": 0.018372760455757385
       }
     },
     "Kerr": {
       "Full Model": {
-        "ood_mse_mean": 0.0013315464486368,
-        "ood_mse_std": 0.0003091258004738522,
-        "energy_drift_mean": 0.017105272598564626,
-        "energy_drift_std": 0.005396335689931123
+        "ood_mse_mean": 0.0018930277787148953,
+        "ood_mse_std": 0.0003124514215163013,
+        "energy_drift_mean": 0.013170417211949826,
+        "energy_drift_std": 0.0018180042215622816
+      },
+      "w/o Occam Regularizer": {
+        "ood_mse_mean": 0.0016642187256366014,
+        "ood_mse_std": 0.000285559773671418,
+        "energy_drift_mean": 0.013930746354162693,
+        "energy_drift_std": 0.002360026005694164
       },
       "w/o Invariant Loss": {
-        "ood_mse_mean": 0.0013583074789494276,
-        "ood_mse_std": 0.0003416532147378584,
-        "energy_drift_mean": 0.017281297035515307,
-        "energy_drift_std": 0.0048772721729727535
+        "ood_mse_mean": 0.001891709747724235,
+        "ood_mse_std": 0.00031051819953875875,
+        "energy_drift_mean": 0.013184408098459244,
+        "energy_drift_std": 0.0018324605625243888
       },
       "w/o Coordinate Flow": {
-        "ood_mse_mean": 0.0013185627292841672,
-        "ood_mse_std": 0.0002850800196031222,
-        "energy_drift_mean": 0.01683945842087269,
-        "energy_drift_std": 0.005094277946320506
+        "ood_mse_mean": 0.0019104095874354244,
+        "ood_mse_std": 0.0003969962785165595,
+        "energy_drift_mean": 0.01348546165972948,
+        "energy_drift_std": 0.002073679058536536
       },
       "w/o Latent Denoiser": {
-        "ood_mse_mean": 0.0013233691919595004,
-        "ood_mse_std": 0.00028373026816573934,
-        "energy_drift_mean": 0.0172640148550272,
-        "energy_drift_std": 0.005413602903910602
+        "ood_mse_mean": 0.0013865422457456588,
+        "ood_mse_std": 0.00024359967882423478,
+        "energy_drift_mean": 0.013320807926356792,
+        "energy_drift_std": 0.002199655989686918
       }
     }
   }

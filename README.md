@@ -62,18 +62,18 @@ All four PyTorch models are trained on weak-field curved-brane null trajectories
 
 | System | Model | OOD MSE (`mean +/- std`) | Energy Drift (`mean +/- std`) |
 | --- | --- | --- | --- |
-| Schwarzschild | `BaselineMLP` | `(8.15 +/- 3.78)e-04` | `(2.98 +/- 1.05)e-02` |
-| Schwarzschild | `PINN` | `(7.86 +/- 3.92)e-04` | `(3.37 +/- 1.10)e-02` |
-| Schwarzschild | `SymplecticHNN` | `(5.42 +/- 1.74)e-04` | `(2.66 +/- 0.58)e-02` |
-| Schwarzschild | `GeneralSelfSupervisedWorldModel` (Ours) | **`(4.11 +/- 1.09)e-04`** | **`(2.35 +/- 0.51)e-02`** |
-| Kerr (`a=0.7M`) | `BaselineMLP` | `(1.43 +/- 0.34)e-03` | `(1.96 +/- 0.64)e-02` |
-| Kerr (`a=0.7M`) | `PINN` | **`(1.13 +/- 0.22)e-03`** | `(1.76 +/- 0.40)e-02` |
-| Kerr (`a=0.7M`) | `SymplecticHNN` | `(1.38 +/- 0.16)e-03` | **`(1.44 +/- 0.67)e-02`** |
-| Kerr (`a=0.7M`) | `GeneralSelfSupervisedWorldModel` (Ours) | `(1.30 +/- 0.37)e-03` | `(1.72 +/- 0.38)e-02` |
-| ThickBrane5D | `PINN` | **`(3.10 +/- 0.74)e-02`** | **`(3.94 +/- 0.86)e-02`** |
-| ThickBrane5D | `GeneralSelfSupervisedWorldModel` (Ours) | `(7.46 +/- 5.55)e-02` | `(6.82 +/- 2.61)e-02` |
-| DoublePendulum | `PINN` | **`(1.36 +/- 0.23)e-01`** | `(1.91 +/- 0.15)e-01` |
-| DoublePendulum | `GeneralSelfSupervisedWorldModel` (Ours) | `(5.68 +/- 2.76)e-01` | **`(1.38 +/- 0.30)e-01`** |
+| Schwarzschild | `BaselineMLP` | `(9.47 +/- 3.85)e-04` | `(2.81 +/- 0.92)e-02` |
+| Schwarzschild | `PINN` | `(9.62 +/- 3.68)e-04` | `(3.20 +/- 1.08)e-02` |
+| Schwarzschild | `SymplecticHNN` | **`(7.69 +/- 2.94)e-04`** | `(2.56 +/- 0.58)e-02` |
+| Schwarzschild | `GeneralSelfSupervisedWorldModel` (Ours) | `(1.19 +/- 0.24)e-03` | **`(2.42 +/- 0.55)e-02`** |
+| Kerr (`a=0.7M`) | `BaselineMLP` | `(1.46 +/- 0.31)e-03` | `(1.77 +/- 0.57)e-02` |
+| Kerr (`a=0.7M`) | `PINN` | **`(1.24 +/- 0.34)e-03`** | `(1.66 +/- 0.38)e-02` |
+| Kerr (`a=0.7M`) | `SymplecticHNN` | `(1.48 +/- 0.26)e-03` | `(1.43 +/- 0.64)e-02` |
+| Kerr (`a=0.7M`) | `GeneralSelfSupervisedWorldModel` (Ours) | `(1.91 +/- 0.22)e-03` | **`(1.37 +/- 0.33)e-02`** |
+| ThickBrane5D | `PINN` | `(2.07 +/- 0.71)e-02` | `(4.33 +/- 0.73)e-02` |
+| ThickBrane5D | `GeneralSelfSupervisedWorldModel` (Ours) | **`(5.76 +/- 6.18)e-03`** | **`(3.29 +/- 0.73)e-02`** |
+| DoublePendulum | `PINN` | **`(9.36 +/- 2.35)e-02`** | `(1.44 +/- 0.21)e-01` |
+| DoublePendulum | `GeneralSelfSupervisedWorldModel` (Ours) | `(5.24 +/- 2.86)e-01` | **`(1.44 +/- 0.31)e-01`** |
 
 ## Quick start
 
