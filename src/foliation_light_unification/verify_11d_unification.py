@@ -1,4 +1,4 @@
-"""Verification script for Paper 2: 11D Foliation-Preserving Unification,
+"""Verification script for 11D Foliation-Preserving Unification,
 Curved-Brane Piercing Kinematics, and Self-Supervised Theory Discovery.
 
 Verifies all 5 Theorems:
@@ -180,7 +180,7 @@ def main() -> None:
     verify_theorem3_sphere_piercing()
     verify_theorem4_null_0d_and_shapiro()
     verify_theorem5_world_model_identifiability()
-    print("ALL PAPER 2 VERIFICATIONS PASSED.")
+    print("ALL 11D UNIFICATION VERIFICATIONS PASSED.")
 
 
 if __name__ == "__main__":

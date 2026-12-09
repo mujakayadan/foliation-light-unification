@@ -6,9 +6,9 @@ from foliation_light_unification.main import main
 
 
 def test_main_runs_all_verifications(capsys: CaptureFixture[str]) -> None:
-    """CLI entry point runs Paper 1, Paper 2, and discovery suites."""
+    """CLI entry point runs 5D-SFED, 11D unification, and discovery suites."""
     main()
 
     captured = capsys.readouterr()
     assert "ALL VERIFICATIONS PASSED." in captured.out
-    assert "ALL PAPER 2 VERIFICATIONS PASSED." in captured.out
+    assert "ALL 11D UNIFICATION VERIFICATIONS PASSED." in captured.out

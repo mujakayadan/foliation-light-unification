@@ -1,14 +1,14 @@
-# Paper 2 Theoretical Formulation: 11D Foliation-Preserving Unification, Curved-Brane Piercing Kinematics, and Self-Supervised Theory Discovery
+# Theoretical Formulation: 11D Foliation-Preserving Unification, Curved-Brane Piercing Kinematics, and Self-Supervised Theory Discovery
 
 **Author:** `@theorist`
-**Verification Scripts:** `D:\Temp\foliation-unification-paper\verify_paper2.py` and `D:\Temp\foliation-unification-paper\world_model_discovery.py` (all 5 theorem suites + self-supervised discovery passing)
-**Literature Basis:** `D:\Temp\foliation-unification-paper\notes\literature_audit.md` and `D:\Temp\foliation-unification-paper\refs.bib`
+**Verification Scripts:** `src/foliation_light_unification/verify_11d_unification.py` and `src/foliation_light_unification/world_model_discovery.py` (all 5 theorem suites + self-supervised discovery passing)
+**Literature Basis:** `docs/theory/unification-11d-literature-audit.md` and `refs.bib`
 
 ---
 
 ## 1. Overview & Motivation
 
-Paper 1 established 5D Static Foliation Electrodynamics (5D-SFED) and its 11D $\mathrm{Diff}_{\mathcal{F}}$ unification lift on $\mathcal{M}_{11} = \mathcal{M}_4 \times K_7 / \mathbb{Z}_2$ (`duff1994kaluza`, `gherghetta2000bulk`, `wang2017gravity`). Paper 2 resolves three deeper dynamical, geometric, and epistemic questions:
+The 5D Static Foliation Electrodynamics (5D-SFED) formulation established its 11D $\mathrm{Diff}_{\mathcal{F}}$ unification lift on $\mathcal{M}_{11} = \mathcal{M}_4 \times K_7 / \mathbb{Z}_2$ (`duff1994kaluza`, `gherghetta2000bulk`, `wang2017gravity`). The 11D unification study resolves three deeper dynamical, geometric, and epistemic questions:
 1. **Quantum & RG Consistency (Theorems 1–2):** Does chiral fermion localization on $K_7/\mathbb{Z}_2$ cancel all local gauge/gravitational anomalies (`witten1996five`, `faux1999intersecting`), and does 1-loop Hořava–Lifshitz RG flow (`barvinsky2016renormalization`, `blas2010consistent`) drive $c_{\mathrm{eff}}(\mu) \to u^0$ in the IR?
 2. **Curved-Brane Piercing & Gravitational Time Delay (Theorems 3–4):** What happens when a static higher-dimensional light ray pierces a *curved* 2-sphere/3-brane (two intersections and tunneling delay), why does a photon have "0D" null proper time ($ds^2 = 0 \implies d\tau = 0$) while massive worldtubes remain causally bounded, and how does differential staticness (varying lapse $N(\mathbf{x})$) reproduce exact Schwarzschild Shapiro time delays (`barco2025picosecond`, `ballmer2010feasibility`)?
 3. **Self-Supervised Theory Discovery vs. PINNs (Theorem 5):** Can a self-supervised neural physics engine (`cranmer2020lagrangian`, `liu2021machine`, `liu2022machine`, `zhan2024learning`) discover curved-brane conservation laws and optical slowdown $n_{\mathrm{eff}}(r)$ *without* hardcoded PDE residuals, and what are its fundamental identifiability limits?
@@ -32,7 +32,7 @@ Consider 11D foliation-preserving unification on $\mathcal{M}_{11} = \mathcal{M}
    and $N_{\mathrm{doublets}} = 3 + 1 = 4 \equiv 0 \pmod 2$ (Witten $\mathrm{SU}(2)_L$ global anomaly cancellation).
 
 **Proof:**
-Under a gauge/diffeomorphism variation $\delta_\Lambda$ on $\mathcal{M}_{11}$ with $\mathbb{Z}_2$ fixed planes at $w = w_i$, the Bianchi identity $dG_4 = \sum_i \delta(w - w_i) X_4^{(i)}$ modifies $\delta_\Lambda S_{\mathrm{CS}}$ by boundary terms proportional to $\int_{\mathcal{M}_4^{(i)}} I_4^{1,(i)}$ (`witten1996five`, `faux1999intersecting`), which cancel the 1-loop chiral fermion anomalies $I_6^{(i)}$ via descent when the tadpole condition holds. Evaluating the four trace sums over $\{Q_L, u_R^c, d_R^c, L_L, e_R^c\}$ gives $0$ identically (verified to machine precision in `verify_paper2.py`), and $N_{\mathrm{doublets}} = 4$ is even. $\blacksquare$
+Under a gauge/diffeomorphism variation $\delta_\Lambda$ on $\mathcal{M}_{11}$ with $\mathbb{Z}_2$ fixed planes at $w = w_i$, the Bianchi identity $dG_4 = \sum_i \delta(w - w_i) X_4^{(i)}$ modifies $\delta_\Lambda S_{\mathrm{CS}}$ by boundary terms proportional to $\int_{\mathcal{M}_4^{(i)}} I_4^{1,(i)}$ (`witten1996five`, `faux1999intersecting`), which cancel the 1-loop chiral fermion anomalies $I_6^{(i)}$ via descent when the tadpole condition holds. Evaluating the four trace sums over $\{Q_L, u_R^c, d_R^c, L_L, e_R^c\}$ gives $0$ identically (verified to machine precision in `verify_11d_unification.py`), and $N_{\mathrm{doublets}} = 4$ is even. $\blacksquare$
 
 ---
 
@@ -48,7 +48,7 @@ where $a_i = \partial_i \ln N$ and $\beta(\mu) \equiv c_{\mathrm{eff}}^2(\mu) / 
    possess an IR fixed surface $(\lambda, \beta, \alpha) \to (1, 1, 0)$ (for $b_\lambda > 0$), driving $c_{\mathrm{eff}}(\mu_{\mathrm{IR}}) \to u^0 = c_0$ and recovering 3+1D Lorentz invariance while maintaining khronon scalar stability $c_s^2 = \frac{2-\alpha}{\alpha}\frac{1-\lambda}{1-3\lambda} > 0$.
 
 **Proof:**
-In the $\mathrm{Diff}_{\mathcal{F}}$ background-field expansion around flat space, the 1-loop effective action computed via heat-kernel methods (`barvinsky2016renormalization`) generates logarithmic divergences proportional to $K_{ij}K^{ij}$, $K^2$, $R$, and $a_i a^i$. Linearizing $\mu\, d(\lambda - 1)/d\mu = b_\lambda(\lambda - 1)$ with $b_\lambda > 0$ yields $(\lambda(\mu) - 1) = (\lambda_{\mathrm{UV}} - 1)(\mu/\mu_{\mathrm{UV}})^{b_\lambda} \to 0$ as $\mu \to \mu_{\mathrm{IR}}$. Setting $\lambda = 1 + \epsilon$, $\alpha = 2\epsilon$ ($\epsilon > 0$) gives $c_s^2 = \frac{2-2\epsilon}{2\epsilon}\frac{-\epsilon}{-2-3\epsilon} \to \frac{1}{2} > 0$, avoiding ghosts and gradient instabilities (verified in `verify_paper2.py`). $\blacksquare$
+In the $\mathrm{Diff}_{\mathcal{F}}$ background-field expansion around flat space, the 1-loop effective action computed via heat-kernel methods (`barvinsky2016renormalization`) generates logarithmic divergences proportional to $K_{ij}K^{ij}$, $K^2$, $R$, and $a_i a^i$. Linearizing $\mu\, d(\lambda - 1)/d\mu = b_\lambda(\lambda - 1)$ with $b_\lambda > 0$ yields $(\lambda(\mu) - 1) = (\lambda_{\mathrm{UV}} - 1)(\mu/\mu_{\mathrm{UV}})^{b_\lambda} \to 0$ as $\mu \to \mu_{\mathrm{IR}}$. Setting $\lambda = 1 + \epsilon$, $\alpha = 2\epsilon$ ($\epsilon > 0$) gives $c_s^2 = \frac{2-2\epsilon}{2\epsilon}\frac{-\epsilon}{-2-3\epsilon} \to \frac{1}{2} > 0$, avoiding ghosts and gradient instabilities (verified in `verify_11d_unification.py`). $\blacksquare$
 
 ---
 
@@ -62,7 +62,7 @@ Consider a static 5D/11D null ray $\mathcal{W}$ piercing a curved 2-sphere (or 3
    where $\Delta t_{\mathrm{tunnel}}(L_w) \sim L_w / u^0$ is the thick-brane crossing/tunneling contribution (bounded by LHAASO to $\Delta t_{\mathrm{tunnel}} \lesssim L_w / c_0 \approx 8.97 \times 10^{-37}\text{ s}$ for $L_w \lesssim 2.69 \times 10^{-28}\text{ m}$).
 
 **Proof:**
-In coordinates centered on $\mathcal{S}_R$ ($x^2 + y^2 = R^2$), a ray at $y = b = R\sin\alpha$ intersects $\mathcal{S}_R$ at $x_{\pm} = \pm \sqrt{R^2 - b^2} = \pm R\cos\alpha$, giving two real solutions for $\alpha < \pi/2$ and chord $x_+ - x_- = 2R\cos\alpha$. Dividing by the foliation traversal rate $u^0$ and adding the finite thick-brane width traversal $\Delta t_{\mathrm{tunnel}}(L_w)$ yields $\Delta t_{\mathrm{pierce}}(R)$ (verified in `verify_paper2.py`). $\blacksquare$
+In coordinates centered on $\mathcal{S}_R$ ($x^2 + y^2 = R^2$), a ray at $y = b = R\sin\alpha$ intersects $\mathcal{S}_R$ at $x_{\pm} = \pm \sqrt{R^2 - b^2} = \pm R\cos\alpha$, giving two real solutions for $\alpha < \pi/2$ and chord $x_+ - x_- = 2R\cos\alpha$. Dividing by the foliation traversal rate $u^0$ and adding the finite thick-brane width traversal $\Delta t_{\mathrm{tunnel}}(L_w)$ yields $\Delta t_{\mathrm{pierce}}(R)$ (verified in `verify_11d_unification.py`). $\blacksquare$
 
 ---
 
@@ -77,7 +77,7 @@ In coordinates centered on $\mathcal{S}_R$ ($x^2 + y^2 = R^2$), a ray at $y = b 
    matching solar grazing picosecond-level GR corrections (`barco2025picosecond`) and satisfying meter-scale LIGO-rotor interferometric bounds (`ballmer2010feasibility`) with thick-brane correction $(L_w/r_0)^2 \lesssim 7.24 \times 10^{-54}$.
 
 **Proof:**
-Setting $ds^2 = c_0^2 N^2(r) dt^2 - N^{-2}(r) dr^2 - r^2 d\Omega^2 = 0$ for radial propagation ($d\Omega = 0$) gives $dr/dt = c_0 N^2(r) = c_0(1 - r_s/r)$, while $ds^2 = 0$ implies $d\tau = 0$. For $r_E = r_R = 1\text{ AU}$ and $r_0 = R_\odot$, $\Delta t_{\mathrm{STD}}^{(1\mathrm{PN})} = 1.195 \times 10^{-4}\text{ s}$ (one-way) and $\Delta t_{\mathrm{STD}}^{(2\mathrm{PN})} = 2.463 \times 10^{-10}\text{ s}$ ($\sim 246\text{ ps}$, `barco2025picosecond`). At $r_0 = 0.1\text{ m}$ (`ballmer2010feasibility`), $(L_w/r_0)^2 = (2.69\times 10^{-28}/0.1)^2 = 7.24\times 10^{-54} \ll 1$ (verified in `verify_paper2.py`). $\blacksquare$
+Setting $ds^2 = c_0^2 N^2(r) dt^2 - N^{-2}(r) dr^2 - r^2 d\Omega^2 = 0$ for radial propagation ($d\Omega = 0$) gives $dr/dt = c_0 N^2(r) = c_0(1 - r_s/r)$, while $ds^2 = 0$ implies $d\tau = 0$. For $r_E = r_R = 1\text{ AU}$ and $r_0 = R_\odot$, $\Delta t_{\mathrm{STD}}^{(1\mathrm{PN})} = 1.195 \times 10^{-4}\text{ s}$ (one-way) and $\Delta t_{\mathrm{STD}}^{(2\mathrm{PN})} = 2.463 \times 10^{-10}\text{ s}$ ($\sim 246\text{ ps}$, `barco2025picosecond`). At $r_0 = 0.1\text{ m}$ (`ballmer2010feasibility`), $(L_w/r_0)^2 = (2.69\times 10^{-28}/0.1)^2 = 7.24\times 10^{-54} \ll 1$ (verified in `verify_11d_unification.py`). $\blacksquare$
 
 ---
 
@@ -92,13 +92,13 @@ Contrast Physics-Informed Neural Networks (PINNs), which minimize a *hardcoded* 
 2. **Fundamental Identifiability Limit:** Purely observational trajectory discovery is invariant under (i) global radial/temporal rescaling $(r, r_s) \mapsto (\kappa r, \kappa r_s)$ and (ii) coordinate diffeomorphisms $q \mapsto \tilde{q}(q)$ preserving Euler–Lagrange stationarity. Consequently, fixing absolute scale, UV unitarity, and causal lightcone structure requires explicit physical priors (e.g., asymptotic $c_0$, unitarity, and $\mathrm{Diff}_{\mathcal{F}}$ causality) for out-of-distribution generalization.
 
 **Proof:**
-Eliminating the unknown trajectory-specific constants $\ln L_z$ and $E_\infty$ by mean-centering $\ln\dot{\phi} + p\ln r$ and differencing $f_\theta(r_i)\dot{t}_i - f_\theta(r_0)\dot{t}_0 = 0$ yields a convex linear least-squares problem whose unique global minimum recovers $p = 2$ and $f_\theta(r) = 1 - r_s/r$ (`world_model_discovery.py`). Applying the Gullstrand–Painlevé Jacobian $dt_{\mathrm{GP}}/dr = \sqrt{r_s/r}/(1 - r_s/r)$ transforms $g_{rr}^{\mathrm{Sch}} = -(1 - r_s/r)^{-1}$ to $g_{rr}^{\mathrm{GP}} = -1$ identically. However, replacing $(r, r_s) \mapsto (\kappa r, \kappa r_s)$ leaves $r_s/r$ invariant, proving that scale-fixing and causal-prior constraints cannot be inferred from dimensionless trajectory ratios alone (verified in `verify_paper2.py`). $\blacksquare$
+Eliminating the unknown trajectory-specific constants $\ln L_z$ and $E_\infty$ by mean-centering $\ln\dot{\phi} + p\ln r$ and differencing $f_\theta(r_i)\dot{t}_i - f_\theta(r_0)\dot{t}_0 = 0$ yields a convex linear least-squares problem whose unique global minimum recovers $p = 2$ and $f_\theta(r) = 1 - r_s/r$ (`world_model_discovery.py`). Applying the Gullstrand–Painlevé Jacobian $dt_{\mathrm{GP}}/dr = \sqrt{r_s/r}/(1 - r_s/r)$ transforms $g_{rr}^{\mathrm{Sch}} = -(1 - r_s/r)^{-1}$ to $g_{rr}^{\mathrm{GP}} = -1$ identically. However, replacing $(r, r_s) \mapsto (\kappa r, \kappa r_s)$ leaves $r_s/r$ invariant, proving that scale-fixing and causal-prior constraints cannot be inferred from dimensionless trajectory ratios alone (verified in `verify_11d_unification.py`). $\blacksquare$
 
 ---
 
-## 3. Verification Log (`verify_paper2.py` & `world_model_discovery.py`)
+## 3. Verification Log (`verify_11d_unification.py` & `world_model_discovery.py`)
 
-Executed `python D:\Temp\foliation-unification-paper\verify_paper2.py` (Python 3.12.13, exit code 0):
+Executed `uv run python src/foliation_light_unification/verify_11d_unification.py` (Python 3.12.13, exit code 0):
 - `[PASS] Theorem 1 (Orbifold Anomalies): 4 gauge/grav anomalies = 0, Witten SU(2) doublets = 4 (even).`
 - `[PASS] Theorem 2 (1-Loop HL RG): eps_IR=5.62e-07, khronon c_s^2=0.499999 > 0, c_eff -> u_0.`
 - `[PASS] Theorem 3 (Curved-Sphere Piercing): 2-intersection chord & tunneling delay verified.`
