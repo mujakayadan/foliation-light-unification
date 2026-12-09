@@ -14,21 +14,21 @@
 
 ---
 
-This repository pairs two peer-reviewed-style theoretical physics manuscripts with a reproducible Python 3.12 and PyTorch codebase. It formalizes higher-dimensional static-light and foliation-induced time hypotheses, proves their exact astrophysical and quantum-optical no-go boundaries, and benchmarks a self-supervised neural world model that discovers conservation laws and gravitational optical slowdown directly from noisy trajectories without hardcoded PDEs.
+This repository pairs two theoretical physics manuscripts (published in [`mujakayadan/papers`](https://github.com/mujakayadan/papers)) with a reproducible Python 3.12 and PyTorch codebase. It formalizes higher-dimensional static-light and foliation-induced time hypotheses, proves their exact astrophysical and quantum-optical no-go boundaries, and benchmarks a self-supervised neural world model that discovers conservation laws and gravitational optical slowdown directly from noisy trajectories without hardcoded PDEs.
 
 ## What is inside
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>Paper 1: 5D Static Foliation Electrodynamics</h3>
+      <h3>5D Static Foliation Electrodynamics</h3>
       <p>Formalizes static higher-dimensional light, relational Page-Wootters time, quantum-optical no-go bounds (<code>g^(2)(0) = 0</code>, Bell nonlocality), LHAASO/Fermi-LAT/MAGIC GRB limits, and the 11D <code>Diff_F</code> unification roadmap.</p>
-      <p><a href="papers/paper1/main.pdf"><code>papers/paper1/main.pdf</code></a> · <a href="papers/paper1/main.tex"><code>main.tex</code></a></p>
+      <p><a href="https://github.com/mujakayadan/papers/tree/main/papers/foliation-light-5d-sfed"><code>mujakayadan/papers/foliation-light-5d-sfed</code></a> · <a href="https://doi.org/10.5281/zenodo.24988093">DOI: 10.5281/zenodo.24988093</a></p>
     </td>
     <td width="50%" valign="top">
-      <h3>Paper 2: 11D Unification &amp; World-Model Discovery</h3>
-      <p>Derives <code>K_7/Z_2</code> orbifold anomaly cancellation, 1-loop Horava-Lifshitz RG flow, curved-sphere double piercing, Schwarzschild Shapiro delay, and a 4-way PyTorch neural world-model benchmark.</p>
-      <p><a href="papers/paper2/main.pdf"><code>papers/paper2/main.pdf</code></a> · <a href="papers/paper2/main.tex"><code>main.tex</code></a></p>
+      <h3>11D Foliation-Preserving Unification</h3>
+      <p>Derives <code>K_7/Z_2</code> orbifold anomaly cancellation, 1-loop Horava-Lifshitz RG flow, curved-sphere double piercing, Schwarzschild Shapiro delay, and a 5-system PyTorch neural world-model benchmark.</p>
+      <p><a href="https://github.com/mujakayadan/papers/tree/main/papers/foliation-unification-11d"><code>mujakayadan/papers/foliation-unification-11d</code></a> · <a href="https://doi.org/10.5281/zenodo.24988095">DOI: 10.5281/zenodo.24988095</a></p>
     </td>
   </tr>
   <tr>
@@ -49,12 +49,12 @@ This repository pairs two peer-reviewed-style theoretical physics manuscripts wi
 
 All four PyTorch models are trained on weak-field curved-brane null trajectories (`r_0 in [4, 8] r_s`) and evaluated **out-of-distribution** in the strong-curvature regime (`r_0 in [2.2, 3.8] r_s`). Full JSON metrics live in [`experiments/benchmark_results.json`](experiments/benchmark_results.json).
 
-| Model | Hardcoded PDEs | OOD MSE (`sigma = 0`) | Energy Drift (`sigma = 0`) | OOD MSE (`sigma = 1e-2`) | Metric MAE (`sigma = 0`) |
-| --- | --- | --- | --- | --- | --- |
-| `BaselineMLP` | No | `1.28e-04` | `3.11e-02` | `9.79e-05` | `n/a` |
-| `PINN` | Yes | `1.29e-04` | `2.80e-02` | `6.48e-05` | `n/a` |
-| `SymplecticHNN` | No (Hamiltonian prior) | `3.91e-04` | `1.39e-02` | `4.44e-04` | `n/a` |
-| `SelfSupervisedWorldModel` | No (invariant loss) | **`3.19e-06`** | **`2.17e-03`** | **`1.95e-05`** | **`1.96e-03`** |
+| Model | Hardcoded PDEs | OOD MSE (`sigma = 0`) | Energy Drift (`sigma = 0`) | OOD MSE (`sigma = 1e-2`) | Energy Drift (`sigma = 1e-2`) | Metric MAE (`sigma = 0`) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `BaselineMLP` | No | `1.28e-04` | `3.11e-02` | `9.79e-05` | `3.77e-02` | `n/a` |
+| `PINN` | Yes | `1.29e-04` | `2.80e-02` | `6.48e-05` | `3.16e-02` | `n/a` |
+| `SymplecticHNN` | No (Hamiltonian prior) | `3.91e-04` | `1.39e-02` | `4.44e-04` | **`1.37e-02`** | `n/a` |
+| `SelfSupervisedWorldModel` | No (invariant loss) | **`3.19e-06`** | **`2.17e-03`** | **`1.95e-05`** | `1.48e-02` | `1.96e-03` |
 
 ### 5-System 5-Seed Coordinate-Free d-DOF SOTA Benchmark (`sigma = 1e-2`)
 
@@ -104,9 +104,9 @@ Pushing updates under `papers/**` to `main` triggers [`notify-blog.yml`](.github
 flowchart LR
   A[Trajectory & Theory Suites] --> B[verify_paper1.py / verify_paper2.py]
   A --> C[neural_world_model.py + run_benchmark.py]
-  B --> D[papers/paper1/main.tex -> main.pdf]
-  C --> E[papers/paper2/main.tex -> main.pdf]
-  D --> F[notify-blog.yml]
+  B --> D[foliation-light-5d-sfed]
+  C --> E[foliation-unification-11d]
+  D --> F[mujakayadan/papers]
   E --> F
   F -->|repository_dispatch: paper-updated| G[blog]
 ```
@@ -130,8 +130,8 @@ foliation-light-unification/
 │   ├── main.py                             # CLI entrypoint running verifications + discovery
 │   ├── general_world_model.py              # GeneralSelfSupervisedWorldModel (zero 1/r ansatz)
 │   ├── neural_world_model.py               # BaselineMLP, PINN, SymplecticHNN, SelfSupervisedWorldModel
-│   ├── verify_paper1.py                    # Paper 1 dimensional, GRB, and hierarchy checks
-│   ├── verify_paper2.py                    # Paper 2 anomaly, RG, piercing, and Shapiro checks
+│   ├── verify_paper1.py                    # 5D-SFED dimensional, GRB, and hierarchy checks
+│   ├── verify_paper2.py                    # 11D anomaly, RG, piercing, and Shapiro checks
 │   └── world_model_discovery.py            # Pure-Python self-supervised invariant discovery demo
 └── tests/
     ├── test_neural_world_model.py          # PyTorch dataset, OOD, and metric-recovery tests
