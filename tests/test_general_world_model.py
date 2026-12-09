@@ -5,8 +5,11 @@ from __future__ import annotations
 import torch
 
 from foliation_light_unification.general_world_model import (
+    ExperimentArmConfig,
+    GeneralSelfSupervisedWorldModel,
     InvertibleCoordinateFlow,
     LatentTrajectoryDenoiser,
+    _sswm_training_loss,
     evaluate_ablation_run,
     evaluate_long_horizon_double_pendulum,
     evaluate_single_run,
@@ -15,6 +18,7 @@ from foliation_light_unification.general_world_model import (
     generate_orbital_5d_3dof,
     generate_schwarzschild_cartesian,
     generate_thick_brane_5d,
+    get_experiment_arms,
 )
 
 
@@ -80,3 +84,55 @@ def test_general_sswm_3dof_verlet_and_ablations() -> None:
         "w/o Coordinate Flow",
         "w/o Latent Denoiser",
     }
+
+
+def test_experiment_arms_config_and_components() -> None:
+    """Verify all 6 experiment arm configs, 4-layer flow, t0 edge filter, and BPTT."""
+    arms = get_experiment_arms()
+    assert list(arms.keys()) == [
+        "baseline",
+        "bptt_window",
+        "capacity_res",
+        "occam_anneal",
+        "denoiser_t0",
+        "combined",
+    ]
+    assert arms["baseline"] == ExperimentArmConfig()
+
+    # 4-layer RealNVP flow exact inverse for 2D and 3D
+    for dof in (2, 3):
+        flow = InvertibleCoordinateFlow(dof=dof, hidden=48, n_layers=4)
+        q = torch.randn(8, 6, dof)
+        q_rec = flow.inverse(flow(q))
+        assert torch.allclose(q, q_rec, atol=1e-5)
+
+    # Dedicated t=0 5-tap edge filter uses x[:, 3:5, :] whereas baseline does not
+    x_a = torch.randn(2, 6, 2)
+    x_b = x_a.clone()
+    x_b[:, 4, :] += 10.0
+    den_base = LatentTrajectoryDenoiser(use_t0_edge_filter=False)
+    den_t0 = LatentTrajectoryDenoiser(use_t0_edge_filter=True)
+    assert torch.allclose(den_base(x_a)[:, 0, :], den_base(x_b)[:, 0, :])
+    assert not torch.allclose(den_t0(x_a)[:, 0, :], den_t0(x_b)[:, 0, :])
+
+    # bptt_preserve_grad=True preserves spatial gradients d(a)/d(q)
+    sswm_comb = GeneralSelfSupervisedWorldModel(dof=2, arm_config=arms["combined"])
+    q_req = torch.randn(3, 2, requires_grad=True)
+    qd_req = torch.randn(3, 2)
+    acc = sswm_comb.predict_accel(q_req, qd_req)
+    grad_q = torch.autograd.grad(acc.sum(), q_req)[0]
+    assert torch.isfinite(grad_q).all()
+    assert grad_q.abs().sum() > 0.0
+
+    # Combined arm full training loss backward smoke test
+    batch = generate_thick_brane_5d(4, 15, (-1.0, 1.0), noise_std=1e-2, seed=7)
+    loss = _sswm_training_loss(
+        sswm_comb,
+        batch,
+        use_denoiser=True,
+        use_invariant=True,
+        use_occam=True,
+        k_rollout=5,
+    )
+    loss.backward()
+    assert torch.isfinite(loss)
