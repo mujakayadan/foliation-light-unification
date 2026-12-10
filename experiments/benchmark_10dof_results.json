@@ -1,0 +1,114 @@
+{
+  "system": "FPUT10D",
+  "dof": 10,
+  "phase_space_dim": 20,
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 5070",
+  "epochs": 120,
+  "noise_std": 0.01,
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "wall_clock_seconds": 123.09517,
+  "jvp_speedup": {
+    "dof_2": {
+      "ref_loop_ms": 22.108125000002588,
+      "jvp_ms": 20.069837499995913,
+      "speedup": 1.1015597410794726
+    },
+    "dof_3": {
+      "ref_loop_ms": 26.645812499999977,
+      "jvp_ms": 18.56201249999856,
+      "speedup": 1.4355023465263825
+    },
+    "dof_10": {
+      "ref_loop_ms": 65.22307500000579,
+      "jvp_ms": 20.368849999996996,
+      "speedup": 3.2020990384835377
+    }
+  },
+  "per_seed_runs": {
+    "11": {
+      "BaselineMLP": {
+        "ood_mse": 0.016247380524873734,
+        "energy_drift": 0.16472381353378296
+      },
+      "PINN": {
+        "ood_mse": 0.020318007096648216,
+        "energy_drift": 0.17921355366706848
+      },
+      "SymplecticHNN": {
+        "ood_mse": 0.053721342235803604,
+        "energy_drift": 0.18734225630760193
+      },
+      "GeneralSelfSupervisedWorldModel": {
+        "ood_mse": 0.05514311417937279,
+        "energy_drift": 0.19889138638973236
+      }
+    },
+    "22": {
+      "BaselineMLP": {
+        "ood_mse": 0.03567756339907646,
+        "energy_drift": 0.19221962988376617
+      },
+      "PINN": {
+        "ood_mse": 0.03362847492098808,
+        "energy_drift": 0.18960368633270264
+      },
+      "SymplecticHNN": {
+        "ood_mse": 0.08745650202035904,
+        "energy_drift": 0.17136043310165405
+      },
+      "GeneralSelfSupervisedWorldModel": {
+        "ood_mse": 0.0545809268951416,
+        "energy_drift": 0.22584031522274017
+      }
+    },
+    "33": {
+      "BaselineMLP": {
+        "ood_mse": 0.035153958946466446,
+        "energy_drift": 0.17011719942092896
+      },
+      "PINN": {
+        "ood_mse": 0.03783481940627098,
+        "energy_drift": 0.17232318222522736
+      },
+      "SymplecticHNN": {
+        "ood_mse": 0.09113752841949463,
+        "energy_drift": 0.11564892530441284
+      },
+      "GeneralSelfSupervisedWorldModel": {
+        "ood_mse": 0.05705133080482483,
+        "energy_drift": 0.15313711762428284
+      }
+    }
+  },
+  "results": {
+    "BaselineMLP": {
+      "ood_mse_mean": 0.029026300956805546,
+      "ood_mse_std": 0.011069965942130604,
+      "energy_drift_mean": 0.17568688094615936,
+      "energy_drift_std": 0.014569522758394345
+    },
+    "PINN": {
+      "ood_mse_mean": 0.030593767141302425,
+      "ood_mse_std": 0.009144220407104227,
+      "energy_drift_mean": 0.18038014074166617,
+      "energy_drift_std": 0.008699117748604239
+    },
+    "SymplecticHNN": {
+      "ood_mse_mean": 0.07743845755855243,
+      "ood_mse_std": 0.020621921788771494,
+      "energy_drift_mean": 0.15811720490455627,
+      "energy_drift_std": 0.03763669416133028
+    },
+    "GeneralSelfSupervisedWorldModel": {
+      "ood_mse_mean": 0.055591790626446404,
+      "ood_mse_std": 0.0012948771311840743,
+      "energy_drift_mean": 0.19262293974558511,
+      "energy_drift_std": 0.03675471130015816
+    }
+  }
+}

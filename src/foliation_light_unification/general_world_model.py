@@ -61,7 +61,7 @@ def _rk4_step(
     dt: float,
     deriv_fn: Callable[[np.ndarray], np.ndarray],
 ) -> np.ndarray:
-    """Classic 4th-order Runge-Kutta step for a 4D state [q0, q1, dq0, dq1]."""
+    """Classic 4th-order Runge-Kutta step for a 2d-dimensional state [q, q_dot]."""
     k1 = deriv_fn(state)
     k2 = deriv_fn(state + 0.5 * dt * k1)
     k3 = deriv_fn(state + 0.5 * dt * k2)
@@ -412,6 +412,69 @@ def generate_orbital_5d_3dof(
     )
 
 
+def generate_fput_10dof(
+    n_traj: int,
+    n_steps: int,
+    amp_range: tuple[float, float],
+    beta: float = 1.0,
+    dt: float = 0.03,
+    noise_std: float = 0.0,
+    seed: int = 47,
+    n_dof: int = 10,
+) -> GeneralTrajectoryBatch:
+    """System F (10-DOF): Fermi-Pasta-Ulam-Tsingou beta-chain with fixed endpoints.
+
+    Potential: V(q) = sum_{j=0}^{N} (0.5 * (q_{j+1} - q_j)^2 + 0.25 * beta * (q_{j+1} - q_j)^4)
+    with fixed boundary conditions q_0 = q_{N+1} = 0 (20D phase space for n_dof=10).
+    """
+    rng = np.random.default_rng(seed)
+    q_arr = np.zeros((n_traj, n_steps, n_dof), dtype=np.float64)
+    qd_arr = np.zeros((n_traj, n_steps, n_dof), dtype=np.float64)
+    qdd_arr = np.zeros((n_traj, n_steps, n_dof), dtype=np.float64)
+    e_arr = np.zeros((n_traj, n_steps), dtype=np.float64)
+
+    def _spring_diffs(q_v: np.ndarray) -> np.ndarray:
+        q_pad = np.zeros(n_dof + 2, dtype=np.float64)
+        q_pad[1:-1] = q_v
+        return q_pad[1:] - q_pad[:-1]
+
+    def _deriv(s: np.ndarray) -> np.ndarray:
+        q_v = s[:n_dof]
+        qd_v = s[n_dof:]
+        diff = _spring_diffs(q_v)
+        tension = diff + beta * (diff**3)
+        qdd_v = tension[1:] - tension[:-1]
+        return np.concatenate([qd_v, qdd_v])
+
+    for b in range(n_traj):
+        amp = float(rng.uniform(amp_range[0], amp_range[1]))
+        q0 = rng.uniform(-amp, amp, size=n_dof)
+        qd0 = rng.uniform(-0.4 * amp, 0.4 * amp, size=n_dof)
+        state = np.concatenate([q0, qd0]).astype(np.float64)
+
+        for t in range(n_steps):
+            q_v = state[:n_dof]
+            qd_v = state[n_dof:]
+            d = _deriv(state)
+            q_arr[b, t] = q_v
+            qd_arr[b, t] = qd_v
+            qdd_arr[b, t] = d[n_dof:]
+            diff = _spring_diffs(q_v)
+            t_kin = 0.5 * float(np.sum(qd_v**2))
+            v_pot = float(np.sum(0.5 * (diff**2) + 0.25 * beta * (diff**4)))
+            e_arr[b, t] = t_kin + v_pot
+            state = _rk4_step(state, dt, _deriv)
+
+    return GeneralTrajectoryBatch(
+        q=_add_noise(q_arr, noise_std, rng),
+        q_dot=_add_noise(qd_arr, noise_std, rng),
+        q_ddot=torch.from_numpy(qdd_arr.astype(np.float32)),
+        energy=torch.from_numpy(e_arr.astype(np.float32)),
+        d_t=dt,
+        system_name="FPUT10D",
+    )
+
+
 class LatentTrajectoryDenoiser(nn.Module):
     """Symmetric 5-tap learnable FIR filter smoothing noisy (q, q_dot) trajectories."""
 
@@ -578,14 +641,12 @@ class GeneralSelfSupervisedWorldModel(nn.Module):
         assert isinstance(last_lag, nn.Linear)
         nn.init.normal_(last_lag.weight, std=1e-3)
         tril_rows, tril_cols = torch.tril_indices(dof, dof)
+        diag_mask = tril_rows == tril_cols
         self.register_buffer("tril_rows", tril_rows)
         self.register_buffer("tril_cols", tril_cols)
+        self.register_buffer("diag_mask", diag_mask)
         bias_init = torch.zeros(out_dim)
-        for idx, (r_i, c_i) in enumerate(
-            zip(tril_rows.tolist(), tril_cols.tolist(), strict=True)
-        ):
-            if r_i == c_i:
-                bias_init[idx] = 0.5413
+        bias_init[: self.n_chol][diag_mask] = 0.5413
         with torch.no_grad():
             last_lag.bias.copy_(bias_init)
         self.inv_head = nn.Sequential(
@@ -605,19 +666,23 @@ class GeneralSelfSupervisedWorldModel(nn.Module):
         z = self.flow(q) if self.use_flow else q
         raw = self.lag_net(z)
         chol_vals = raw[..., : self.n_chol]
+        tril_rows = self.tril_rows
+        tril_cols = self.tril_cols
+        diag_mask = self.diag_mask
+        assert (
+            isinstance(tril_rows, Tensor)
+            and isinstance(tril_cols, Tensor)
+            and isinstance(diag_mask, Tensor)
+        )
+        chol_filled = torch.where(
+            diag_mask,
+            torch.nn.functional.softplus(chol_vals) + 0.2,
+            chol_vals,
+        )
         l_mat = torch.zeros(
             (*q.shape[:-1], self.dof, self.dof), device=q.device, dtype=q.dtype
         )
-        tril_rows = self.tril_rows
-        tril_cols = self.tril_cols
-        assert isinstance(tril_rows, Tensor) and isinstance(tril_cols, Tensor)
-        for idx, (r_i, c_i) in enumerate(
-            zip(tril_rows.tolist(), tril_cols.tolist(), strict=True)
-        ):
-            val = chol_vals[..., idx]
-            if r_i == c_i:
-                val = torch.nn.functional.softplus(val) + 0.2
-            l_mat[..., r_i, c_i] = val
+        l_mat[..., tril_rows, tril_cols] = chol_filled
         m_mat = l_mat @ l_mat.transpose(-1, -2)
         a_vec = raw[..., self.n_chol : self.n_chol + self.dof]
         v_pot = raw[..., -1]
@@ -660,14 +725,17 @@ class GeneralSelfSupervisedWorldModel(nn.Module):
             lag = kin + (a_vec * q_dot).sum(dim=-1) - v_pot
             dl_dq = torch.autograd.grad(lag.sum(), q_r, create_graph=True)[0]
 
+            # O(1)-in-dof vectorized JVP of p_mom(q, q_dot) along q_dot:
+            # vjp = (dp/dq)^T u, then d/du <vjp, q_dot> = (dp/dq) q_dot.
             p_mom = torch.einsum("...ij,...j->...i", m_mat, q_dot) + a_vec
-            coriolis = []
-            for k in range(self.dof):
-                dp_k_dq = torch.autograd.grad(
-                    p_mom[..., k].sum(), q_r, create_graph=True
-                )[0]
-                coriolis.append((dp_k_dq * q_dot).sum(dim=-1))
-            rhs = dl_dq - torch.stack(coriolis, dim=-1)
+            dummy = torch.zeros_like(p_mom, requires_grad=True)
+            vjp = torch.autograd.grad(
+                p_mom, q_r, grad_outputs=dummy, create_graph=True
+            )[0]
+            coriolis = torch.autograd.grad(
+                vjp, dummy, grad_outputs=q_dot, create_graph=True
+            )[0]
+            rhs = dl_dq - coriolis
             if self.dof == 2:
                 a00 = m_mat[..., 0, 0]
                 a01 = m_mat[..., 0, 1]
@@ -708,6 +776,13 @@ def _compute_system_energy(q: Tensor, q_dot: Tensor, system_name: str) -> Tensor
         r = torch.sqrt((q[..., 0] ** 2 + q[..., 1] ** 2).clamp(min=1.44))
         kin = 0.5 * (q_dot[..., 0] ** 2 + q_dot[..., 1] ** 2 + q_dot[..., 2] ** 2)
         return kin - 2.0 / r + 1.2 * (1.0 + 0.5 / r) * torch.log(torch.cosh(q[..., 2]))
+    if system_name == "FPUT10D":
+        zeros = torch.zeros_like(q[..., :1])
+        q_pad = torch.cat([zeros, q, zeros], dim=-1)
+        diff = q_pad[..., 1:] - q_pad[..., :-1]
+        kin = 0.5 * (q_dot**2).sum(dim=-1)
+        pot = (0.5 * (diff**2) + 0.25 * (diff**4)).sum(dim=-1)
+        return kin + pot
     # Kerr: radial + frame-drag energy proxy (kinetic + effective potential norm)
     r = torch.sqrt((q[..., 0] ** 2 + q[..., 1] ** 2).clamp(min=4.84))
     rd = (q[..., 0] * q_dot[..., 0] + q[..., 1] * q_dot[..., 1]) / r
@@ -842,6 +917,15 @@ def _make_splits(
                 12, 35, (2.0, 3.2), (1.2, 2.0), noise_std=0.0, seed=seed + 100
             ),
         )
+    if system_name == "FPUT10D":
+        return (
+            generate_fput_10dof(
+                24, 30, (0.2, 0.5), beta=1.0, noise_std=noise_std, seed=seed
+            ),
+            generate_fput_10dof(
+                12, 35, (0.7, 1.1), beta=1.0, noise_std=0.0, seed=seed + 100
+            ),
+        )
     raise ValueError(f"Unknown system: {system_name}")
 
 
@@ -894,7 +978,7 @@ def _noisy_ood_init(
     noise_std: float,
     seed: int,
 ) -> tuple[Tensor, Tensor]:
-    """Return noisy initial 5-step window (B, 5, 2) for OOD evaluation."""
+    """Return noisy initial 5-step window (B, 5, dof) for OOD evaluation."""
     if noise_std <= 0.0:
         return ood_b.q[:, :5, :], ood_b.q_dot[:, :5, :]
     gen = torch.Generator().manual_seed(seed + 777)
