@@ -1,0 +1,229 @@
+{
+  "arms": {
+    "emergent_lorentz_matter": {
+      "source_validation": {
+        "passed": true,
+        "fermi_grb080916c_f_bound": 1.0857362047581295e-18,
+        "fermi_grb080916c_ln_ratio": 9.210340371976184,
+        "uv_fig1a_40dec_dc2": 3.0415795276149417e-09,
+        "uv_fig1b_40dec_dc2": 0.00794375204396457
+      },
+      "note_chadha_nielsen": "Chadha & Nielsen (Nucl. Phys. B 217 (1983) 125) is pre-arXiv and shows the same generic logarithmic IR attraction; exact 1-loop coefficients here are taken verbatim from Iengo, Russo, Serone (arXiv:0906.3477, Eq. (5.28)).",
+      "physical_efolds": {
+        "planck_to_ew": 39.34353487259145,
+        "planck_to_electron": 51.52784808113674,
+        "planck_to_hubble": 140.29263585074156
+      },
+      "bounds_used": {
+        "lhaaso_grb221009a_n1": 8.190679007289705e-17,
+        "lhaaso_grb221009a_n2": 2.7953009416856783e-16,
+        "fermi_lat_grb090510_n1": 3.3409348582365903e-19,
+        "magic_grb190114c_n1": 1.7241379310344828e-16,
+        "fermi_grb080916c_dc2": 1e-17,
+        "coleman_glashow_matter": 1e-22
+      },
+      "suppression_over_physical_hierarchies": {
+        "alpha_qed": {
+          "ratio_pl_to_ew_39efolds": 0.9084406734736241,
+          "ratio_pl_to_me_52efolds": 0.8850082890424309,
+          "ratio_pl_to_h0_140efolds": 0.7572267616620487
+        },
+        "alpha_0.1": {
+          "ratio_pl_to_ew_39efolds": 0.5158393779472233,
+          "ratio_pl_to_me_52efolds": 0.46750091964440105,
+          "ratio_pl_to_h0_140efolds": 0.31162248612675025
+        },
+        "alpha_0.3": {
+          "ratio_pl_to_ew_39efolds": 0.33537381255467164,
+          "ratio_pl_to_me_52efolds": 0.2988925305771542,
+          "ratio_pl_to_h0_140efolds": 0.1916001046214404
+        }
+      },
+      "required_efolds_from_delta_c_1": {
+        "alpha_qed": {
+          "lhaaso_grb221009a_n1": 5.099198062118021e+36,
+          "lhaaso_grb221009a_n2": 3.673890189300987e+35,
+          "fermi_lat_grb090510_n1": 6.725985847868778e+41,
+          "magic_grb190114c_n1": 1.0347103881584411e+36,
+          "fermi_grb080916c_dc2": 4.619723319428238e+38,
+          "coleman_glashow_matter": 2.3927739958032503e+49
+        },
+        "alpha_0.1": {
+          "lhaaso_grb221009a_n1": 3.721064583115401e+35,
+          "lhaaso_grb221009a_n2": 2.680967183295621e+34,
+          "fermi_lat_grb090510_n1": 4.908188977982996e+40,
+          "magic_grb190114c_n1": 7.550646459021287e+34,
+          "fermi_grb080916c_dc2": 3.3711749609067972e+37,
+          "coleman_glashow_matter": 1.7460915349275012e+48
+        },
+        "alpha_0.3": {
+          "lhaaso_grb221009a_n1": 1.240354861038467e+35,
+          "lhaaso_grb221009a_n2": 8.93655727765207e+33,
+          "fermi_lat_grb090510_n1": 1.6360629926609985e+40,
+          "magic_grb190114c_n1": 2.5168821530070958e+34,
+          "fermi_grb080916c_dc2": 1.1237249869689323e+37,
+          "coleman_glashow_matter": 5.820305116425004e+47
+        }
+      },
+      "natural_emergence": false,
+      "verdict": "Refuted as a standalone mechanism: logarithmic IR running (alpha(mu)/alpha_0)^(7/15) suppresses O(1) UV delta c by only ~0.27-0.84 over Planck-to-electron (51.5 e-folds), requiring >= 10^34 e-folds (or UV fine-tuning delta c(M_*) <= 10^-16 to 10^-22) to satisfy LHAASO/Fermi-LAT/matter bounds."
+    },
+    "susy_suppression": {
+      "source_validation": {
+        "passed": true,
+        "susy_dim5_disp_frac_at_10tev": 2.138749503653883e-30,
+        "nonsusy_dim5_disp_frac_at_10tev": 8.190679007289704e-16,
+        "clock_comparison_n_over_m_bound_gev_inv": 8.190679007289705e-25
+      },
+      "max_m_susy_over_m_star_by_bound": {
+        "lhaaso_grb221009a_n1": 9.050237017498329e-09,
+        "lhaaso_grb221009a_n2": 1.6719153512321365e-08,
+        "fermi_lat_grb090510_n1": 5.780082056715623e-10,
+        "magic_grb190114c_n1": 1.3130643285972255e-08,
+        "fermi_grb080916c_dc2": 3.1622776601683795e-09,
+        "coleman_glashow_matter": 1.0000000000000001e-11
+      },
+      "sample_scenarios": [
+        {
+          "m_susy_gev": 1000.0,
+          "m_star_gev": 100000000000.0,
+          "m_susy_over_m_star": 1e-08,
+          "predicted_delta_c": 1.0000000000000001e-16,
+          "passes_lhaaso_n1": false,
+          "passes_fermi_lat": false,
+          "passes_coleman_glashow": false
+        },
+        {
+          "m_susy_gev": 1000.0,
+          "m_star_gev": 1000000000000000.0,
+          "m_susy_over_m_star": 1e-12,
+          "predicted_delta_c": 1e-24,
+          "passes_lhaaso_n1": true,
+          "passes_fermi_lat": true,
+          "passes_coleman_glashow": true
+        },
+        {
+          "m_susy_gev": 1000.0,
+          "m_star_gev": 1.2209e+19,
+          "m_susy_over_m_star": 8.190679007289704e-17,
+          "predicted_delta_c": 6.708722260045625e-33,
+          "passes_lhaaso_n1": true,
+          "passes_fermi_lat": true,
+          "passes_coleman_glashow": true
+        },
+        {
+          "m_susy_gev": 100000.0,
+          "m_star_gev": 100000000000.0,
+          "m_susy_over_m_star": 1e-06,
+          "predicted_delta_c": 1e-12,
+          "passes_lhaaso_n1": false,
+          "passes_fermi_lat": false,
+          "passes_coleman_glashow": false
+        },
+        {
+          "m_susy_gev": 100000.0,
+          "m_star_gev": 1000000000000000.0,
+          "m_susy_over_m_star": 1e-10,
+          "predicted_delta_c": 1.0000000000000001e-20,
+          "passes_lhaaso_n1": true,
+          "passes_fermi_lat": true,
+          "passes_coleman_glashow": false
+        },
+        {
+          "m_susy_gev": 100000.0,
+          "m_star_gev": 1.2209e+19,
+          "m_susy_over_m_star": 8.190679007289704e-15,
+          "predicted_delta_c": 6.708722260045626e-29,
+          "passes_lhaaso_n1": true,
+          "passes_fermi_lat": true,
+          "passes_coleman_glashow": true
+        }
+      ],
+      "protects_matter_sector": true,
+      "protects_hl_khronon_gravity": false,
+      "khronon_obstruction_citation": "arXiv:1109.4495, Sec. 6, Eqs. (55) and (60) (labels khronoU, vis): supersymmetrizing the khronon forces complexification of phi, destroying the real unitary time-gauge and reintroducing fourth-order time derivatives (ghost/fast instabilities); additionally Redigolo (2011) proves anisotropic Lifshitz gauge theories cannot realize the 3D non-relativistic SUSY algebra.",
+      "verdict": "Viable for matter/gauge sectors when m_SUSY/M_* <= 10^-11 (TeV SUSY with M_* >= 10^14 GeV gives delta c <= 10^-22), solving matter fine-tuning; however, arXiv:1109.4495 proves khronon / Horava gravity itself cannot be directly supersymmetrized without instability."
+    },
+    "strong_coupling_scale": {
+      "source_validation": {
+        "passed": true,
+        "nonproj_lambda_at_alpha_4e7_gev": 1540029220502000.8,
+        "proj_m_star_max_ev": 1.715568183194105e-13,
+        "inv_1000km_ev": 1.9732698039999998e-13,
+        "newton_lower_bound_ev": 0.1,
+        "proj_ruled_out_orders_of_magnitude": 11.765592016752947
+      },
+      "implied_alpha_and_lam_floors": {
+        "bbh_1mev": {
+          "m_star_min_gev": 1e-12,
+          "alpha_and_lam_minus_1_min": 1.6865610598349698e-61,
+          "lambda_sc_at_alpha_4e7_gev": 1540029220502000.8
+        },
+        "newton_10um_0.1ev": {
+          "m_star_min_gev": 1e-10,
+          "alpha_and_lam_minus_1_min": 1.68656105983497e-57,
+          "lambda_sc_at_alpha_4e7_gev": 1540029220502000.8
+        },
+        "grb_universal_1e10gev": {
+          "m_star_min_gev": 10000000000.0,
+          "alpha_and_lam_minus_1_min": 1.68656105983497e-17,
+          "lambda_sc_at_alpha_4e7_gev": 1540029220502000.8
+        }
+      },
+      "lambda_to_1_scan": [
+        {
+          "alpha_or_lam_minus_1": 0.01,
+          "lambda_sc_nonproj_gev": 2.435e+17,
+          "lambda_sc_proj_gev": 2.435e+16,
+          "passes_grb_1e10gev": true,
+          "passes_newton_0.1ev": true
+        },
+        {
+          "alpha_or_lam_minus_1": 0.0001,
+          "lambda_sc_nonproj_gev": 2.435e+16,
+          "lambda_sc_proj_gev": 243500000000000.0,
+          "passes_grb_1e10gev": true,
+          "passes_newton_0.1ev": true
+        },
+        {
+          "alpha_or_lam_minus_1": 4e-07,
+          "lambda_sc_nonproj_gev": 1540029220502000.8,
+          "lambda_sc_proj_gev": 974000000000.0,
+          "passes_grb_1e10gev": true,
+          "passes_newton_0.1ev": true
+        },
+        {
+          "alpha_or_lam_minus_1": 1e-10,
+          "lambda_sc_nonproj_gev": 24350000000000.004,
+          "lambda_sc_proj_gev": 243500000.0,
+          "passes_grb_1e10gev": true,
+          "passes_newton_0.1ev": true
+        },
+        {
+          "alpha_or_lam_minus_1": 1e-16,
+          "lambda_sc_nonproj_gev": 24350000000.0,
+          "lambda_sc_proj_gev": 243.5,
+          "passes_grb_1e10gev": true,
+          "passes_newton_0.1ev": true
+        },
+        {
+          "alpha_or_lam_minus_1": 1e-30,
+          "lambda_sc_nonproj_gev": 2435.0,
+          "lambda_sc_proj_gev": 2.435e-12,
+          "passes_grb_1e10gev": false,
+          "passes_newton_0.1ev": true
+        }
+      ],
+      "perturbative_ir_recovery_possible": false,
+      "verdict": "Perturbative recovery lambda -> 1, alpha -> 0 is impossible: weak coupling requires M_* <= sqrt(alpha) M_P (arXiv:0912.0550 Eq. 22), forcing alpha, |lambda - 1| >= (M_*/M_P)^2 > 0 (~1.7e-17 if M_* >= 10^10 GeV, ~1.7e-57 if M_* >= 0.1 eV) and leaving a gapless scalar mode down to the lowest energies. Projectable HL in the weakly coupled regime gives M_* <= 2e-13 eV, ruled out by >11 orders of magnitude."
+    }
+  },
+  "overall_ir_lorentz_recovery": {
+    "status": "open_conditionally_via_susy_matter_plus_tuned_nonproj_khronon",
+    "pure_projectable_3p1_hl": "refuted (no lambda=1 IR fixed point; lambda=1 is a 1/(lambda-1) pole; weak-coupling M_* <= 2e-13 eV ruled out)",
+    "matter_sector_emergent_rg": "refuted as standalone (logarithmic running needs >10^34 e-folds from O(1) UV delta c)",
+    "matter_sector_with_susy": "viable (m_SUSY / M_* <= 10^-11 forbids dim-3/4 LV in MSSM, solving matter fine-tuning)",
+    "gravity_sector_nonprojectable_khronon": "phenomenologically viable ONLY away from exact GR limit: M_* <= sqrt(alpha)*M_P <= 1.5e15 GeV and alpha, |lambda-1| >= (M_*/M_P)^2 > 0, leaving an exact gapless scalar mode and no perturbative lambda -> 1 recovery; SUSY cannot directly protect the khronon (arXiv:1109.4495 Sec. 6)."
+  },
+  "elapsed_seconds": 3.639999340521172e-05
+}
