@@ -101,26 +101,25 @@ theorem dimPow_add (a : Dim) (m n : ℤ) :
 theorem eField_div_velocity_eq_bField : dimDiv dimEField dimVelocity = dimBField := by
   ext i
   fin_cases i <;> simp [dimDiv, dimMul, dimPow, dimEField, dimBField, dimForce, dimVelocity,
-    dimM, dimL, dimT, dimQ] <;> norm_num
+    dimM, dimL, dimT, dimQ]
 
 /-- `[F_{AB}] = [B]`. -/
 theorem fTensor_eq_bField : dimFTensor = dimBField := by
   ext i
   fin_cases i <;> simp [dimFTensor, dimAPotential, dimDiv, dimMul, dimPow, dimBField, dimForce,
-    dimVelocity, dimM, dimL, dimT, dimQ] <;> norm_num
+    dimVelocity, dimM, dimL, dimT, dimQ]
 
 /-- The 5D Maxwell field term `(d⁵X / c₀) F_{AB} F^{AB} / μ₅` has action dimensions. -/
 theorem s5Field_eq_action : dimS5Field = dimAction := by
   ext i
   fin_cases i <;> simp [dimS5Field, dimD5x, dimVelocity, dimMaxwellLagrangian, dimFTensor,
     dimAPotential, dimBField, dimForce, dimMu5, dimMu0, dimAction, dimDiv, dimMul, dimPow,
-    dimM, dimL, dimT, dimQ] <;> norm_num
+    dimM, dimL, dimT, dimQ]
 
 /-- The 5D brane current interaction `(d⁵X / c₀) A_A J^A_brane` has action dimensions. -/
 theorem s5Int_eq_action : dimS5Int = dimAction := by
   ext i
   fin_cases i <;> simp [dimS5Int, dimD5x, dimVelocity, dimAPotential, dimBField, dimForce,
-    dimJ5Brane, dimJ4, dimDeltaW, dimAction, dimDiv, dimMul, dimPow, dimM, dimL, dimT, dimQ] <;>
-    norm_num
+    dimJ5Brane, dimJ4, dimDeltaW, dimAction, dimDiv, dimMul, dimPow, dimM, dimL, dimT, dimQ]
 
 end FoliationVerification.Dimensions

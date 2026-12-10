@@ -77,19 +77,22 @@ theorem dispersionOmega_sq (u0 kw k : ℝ) :
 /-- Explicit derivative `dω / dk = u₀ k / √(k² + k_w²)` for `k > 0`. -/
 theorem hasDerivAt_dispersionOmega {u0 kw k : ℝ} (hk : 0 < k) :
     HasDerivAt (dispersionOmega u0 kw) (u0 * k / Real.sqrt (k ^ 2 + kw ^ 2)) k := by
+  unfold dispersionOmega
   have hinner : HasDerivAt (fun x : ℝ => x ^ 2 + kw ^ 2) (2 * k) k := by
-    convert ((hasDerivAt_id k).pow 2).add_const (kw ^ 2) using 1
-    ring
+    simpa using (hasDerivAt_pow 2 k).add_const (kw ^ 2)
   have hsqrt : HasDerivAt (fun x : ℝ => Real.sqrt (x ^ 2 + kw ^ 2))
       ((2 * k) / (2 * Real.sqrt (k ^ 2 + kw ^ 2))) k :=
-    hinner.sqrt (by positivity)
+    HasDerivAt.sqrt hinner (by positivity)
   have hmul : HasDerivAt (fun x : ℝ => u0 * Real.sqrt (x ^ 2 + kw ^ 2))
       (u0 * ((2 * k) / (2 * Real.sqrt (k ^ 2 + kw ^ 2)))) k :=
-    hsqrt.const_mul u0
-  convert hmul using 1
-  have hsqrt_pos : Real.sqrt (k ^ 2 + kw ^ 2) ≠ 0 :=
+    HasDerivAt.const_mul u0 hsqrt
+  have hsqrt_ne : Real.sqrt (k ^ 2 + kw ^ 2) ≠ 0 :=
     (Real.sqrt_pos.mpr (by positivity)).ne'
-  field_simp [hsqrt_pos]
+  have hval : u0 * k / Real.sqrt (k ^ 2 + kw ^ 2) =
+      u0 * ((2 * k) / (2 * Real.sqrt (k ^ 2 + kw ^ 2))) := by
+    field_simp [hsqrt_ne]
+  rw [hval]
+  exact hmul
 
 /-- For any differentiable `ω` satisfying `ω(x)² = u₀² (x² + k_w²)` with `k > 0`
 and `u₀ > 0`, the phase and group velocities obey `(ω(k) / k) * ω'(k) = u₀²`. -/
@@ -99,14 +102,13 @@ theorem phase_group_velocity_product_of_hasDerivAt {ω : ℝ → ℝ} {u0 kw k �
     (hderiv : HasDerivAt ω ω' k) :
     (ω k / k) * ω' = u0 ^ 2 := by
   have h1 : HasDerivAt (fun x => ω x ^ 2) (2 * ω k * ω') k := by
-    convert hderiv.pow 2 using 1
-    norm_num
-    ring
+    have hp : HasDerivAt (fun x => ω x ^ 2) (((2 : ℕ) : ℝ) * ω k ^ (2 - 1) * ω') k :=
+      hderiv.pow 2
+    simpa [mul_assoc] using hp
   have h2 : HasDerivAt (fun x => u0 ^ 2 * (x ^ 2 + kw ^ 2)) (u0 ^ 2 * (2 * k)) k := by
     have hpoly : HasDerivAt (fun x : ℝ => x ^ 2 + kw ^ 2) (2 * k) k := by
-      convert ((hasDerivAt_id k).pow 2).add_const (kw ^ 2) using 1
-      ring
-    exact hpoly.const_mul (u0 ^ 2)
+      simpa using (hasDerivAt_pow 2 k).add_const (kw ^ 2)
+    exact HasDerivAt.const_mul (u0 ^ 2) hpoly
   have hfun : (fun x => ω x ^ 2) = (fun x => u0 ^ 2 * (x ^ 2 + kw ^ 2)) :=
     funext hrel
   rw [hfun] at h1

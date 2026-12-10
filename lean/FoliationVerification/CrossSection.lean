@@ -18,7 +18,7 @@ noncomputable def sphereArea (R lam : ℝ) : ℝ :=
 
 /-- The sphere cross-section area is an even function of the foliation parameter `lam`. -/
 theorem sphereArea_even (R lam : ℝ) : sphereArea R (-lam) = sphereArea R lam := by
-  simp [sphereArea, abs_neg, neg_sq]
+  simp [sphereArea, abs_neg]
 
 /-- Reversing the foliation parameter `λ ↦ -λ` reverses strict parameter ordering. -/
 theorem reversal_orders_opposite {lam₁ lam₂ : ℝ} (h : lam₁ < lam₂) : -lam₂ < -lam₁ :=

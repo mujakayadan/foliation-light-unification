@@ -107,8 +107,8 @@ theorem parametric_anomaly_cancellation (yQ : ℚ) :
     su3U1Anomaly gen = 0 := by
   dsimp only
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
-  · simp only [gravAnomaly, u1CubedAnomaly, su2U1Anomaly, su3U1Anomaly,
-      List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
-    ring
+  · simp [gravAnomaly, u1CubedAnomaly, su2U1Anomaly, su3U1Anomaly]
+    norm_num
+    first | done | ring
 
 end FoliationVerification.Anomaly
