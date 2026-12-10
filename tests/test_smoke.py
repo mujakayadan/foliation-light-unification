@@ -10,5 +10,5 @@ def test_main_runs_all_verifications(capsys: CaptureFixture[str]) -> None:
     main()
 
     captured = capsys.readouterr()
-    assert "ALL VERIFICATIONS PASSED." in captured.out
-    assert "ALL 11D UNIFICATION VERIFICATIONS PASSED." in captured.out
+    assert "ALL 5D SFED CHECKS PASSED." in captured.out
+    assert "ALL 11D UNIFICATION CHECKS PASSED." in captured.out

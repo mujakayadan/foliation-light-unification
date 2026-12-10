@@ -1,8 +1,8 @@
 # Theoretical Formulation: 5D Static Foliation Electrodynamics (5D-SFED)
 
 **Author:** `@theorist`
-**Verification Script:** `D:\Temp\light-hypothesis-paper\verify_math.py` (all 5 verification suites passing)
-**Literature Basis:** `D:\Temp\light-hypothesis-paper\notes\literature_audit.md` and `D:\Temp\light-hypothesis-paper\refs.bib`
+**Verification Script:** `src/foliation_light_unification/verify_5d_sfed.py` (tracked in `src/foliation_light_unification/claim_ledger.py`)
+**Literature Basis:** `docs/theory/sfed-5d-literature-audit.md`
 
 ---
 
@@ -37,7 +37,7 @@ To avoid unphysical ghosts without introducing $\mathrm{Sp}(2,\mathbb{R})$ const
 
 Let $A_A(X) = (A_\mu(x,w), A_w(x,w))$ be a 5D $U(1)$ gauge potential with field strength $F_{AB} = \partial_A A_B - \partial_B A_A$. In SI units, $[B] = [F_{AB}] = M T^{-1} Q^{-1}$, $[A_A] = M L T^{-1} Q^{-1}$, and the 5D magnetic permeability is $\mu_5 = \mu_0 L_w$ ($[\mu_5] = M L^2 Q^{-2}$, where $L_w$ is an effective extra-dimensional length scale). Coupling to a 3+1D brane matter current $J^A_{\text{brane}}(X) = \delta_\mu^A j^\mu(x)\, \delta(w - w_b(\tau))$ ($[J^A_{\text{brane}}] = Q T^{-1} L^{-3}$), the 5D Maxwell action is:
 $$S_5 = \int \frac{d^5 X}{c_0} \sqrt{|g_5|} \left( -\frac{1}{4\mu_5} F_{AB} F^{AB} - A_A J^A_{\text{brane}} \right),$$
-which has exact SI dimensions of action $[S_5] = M L^2 T^{-1}$ (verified in `verify_math.py`).
+which has exact SI dimensions of action $[S_5] = M L^2 T^{-1}$ (formalized in `FoliationVerification.Dimensions` and checked in `verify_5d_sfed.py`).
 
 Varying $S_5$ with respect to $A_B$ yields the 5D Maxwell equations and Bianchi identity:
 $$\nabla_A F^{AB} = \mu_5 J^B_{\text{brane}}, \qquad \partial_{[A} F_{BC]} = 0.$$
@@ -89,7 +89,7 @@ Let a 5D electromagnetic field mode $A_\mu(x, w)$ pass through a 3D double-slit 
    - Which-path complementarity and Bell-inequality violations across spacelike-separated detectors.
 
 **Proof:**
-(1) By linearity of $\Box_5 A^B = 0$ away from sources, the bulk solution downstream of $S_1 \cup S_2$ is $A_\mu(x, w) = A_\mu^{(1)}(x, w) + A_\mu^{(2)}(x, w)$. Restricting to the brane slice $w = w_b$ gives $\mathbf{E}(\mathbf{x}, t) = \mathbf{E}_1(\mathbf{x}, t) + \mathbf{E}_2(\mathbf{x}, t)$, so $|\mathbf{E}|^2 = |\mathbf{E}_1|^2 + |\mathbf{E}_2|^2 + 2\mathrm{Re}(\mathbf{E}_1^* \cdot \mathbf{E}_2)$, yielding standard Young fringes (verified numerically in `verify_math.py`).
+(1) By linearity of $\Box_5 A^B = 0$ away from sources, the bulk solution downstream of $S_1 \cup S_2$ is $A_\mu(x, w) = A_\mu^{(1)}(x, w) + A_\mu^{(2)}(x, w)$. Restricting to the brane slice $w = w_b$ gives $\mathbf{E}(\mathbf{x}, t) = \mathbf{E}_1(\mathbf{x}, t) + \mathbf{E}_2(\mathbf{x}, t)$, so $|\mathbf{E}|^2 = |\mathbf{E}_1|^2 + |\mathbf{E}_2|^2 + 2\mathrm{Re}(\mathbf{E}_1^* \cdot \mathbf{E}_2)$, yielding standard Young fringes (verified numerically in `verify_5d_sfed.py`).
 (2) As proved in `smith2007photon`, any attempt to construct a local 3D photon position operator $\hat{\mathbf{x}}_\gamma$ with commuting components fails due to helicity transversality ($\mathbf{k}\cdot\mathbf{E} = 0$) and the non-local kernel of the energy-normalization inner product. Instead, first-order perturbation theory with $\hat{H}_{\text{int}}$ yields a transition rate at $\mathbf{x}_d$ proportional to $\int d^3x\, d^3x'\, \mathbf{j}_{\text{det}}(\mathbf{x}) \cdot \mathbf{j}_{\text{det}}(\mathbf{x}')\, G^{(1)}(\mathbf{x}, \mathbf{x}'; t)$, which is localized by the atomic/detector support of $\mathbf{j}_{\text{det}}$.
 (3) For any classical deterministic field $A_A(X)$, the normalized second-order coherence at zero delay satisfies the Cauchy–Schwarz inequality $g^{(2)}(0) = \langle I^2 \rangle / \langle I \rangle^2 \ge 1$, violating the observed single-photon bound $g^{(2)}(0) < 1$ (and $g^{(2)}(0) = 0$ for a Fock state $|1\rangle$). Similarly, classical field projections satisfy local hidden-variable factorizability and cannot violate Bell–CHSH inequalities. Hence quantum postulates (Fock quantization / Born rule) are indispensable alongside 5D geometry. $\blacksquare$
 
@@ -112,7 +112,7 @@ Suppose the fifth dimension $w$ is compactified on $S^1/\mathbb{Z}_2$ of radius 
 **Proof:**
 Substituting $A_\mu(x, w) = \sum_n \psi_n(w) A_\mu^{(n)}(x)$ into the curved-space 5D Maxwell equation $\partial_A(\sqrt{|g_5|} g^{AC} g^{BD} F_{CD}) = 0$ with $g_{AB} = \mathrm{diag}(e^{-2\sigma}\eta_{\mu\nu}, -1)$ and $\sqrt{|g_5|} = e^{-4\sigma}$ gives:
 $$\eta^{\alpha\beta}\partial_\alpha \partial_\beta A_\mu^{(n)}(x)\, \psi_n(w) - A_\mu^{(n)}(x)\, \partial_w\!\left(e^{-2\sigma(w)} \partial_w \psi_n(w)\right) = 0$$
-in 4D Lorenz gauge $\partial^\mu A_\mu^{(n)} = 0$. Separating variables with eigenvalue $m_n^2$ yields $(\Box_4 + m_n^2 c^2/\hbar^2) A_\mu^{(n)} = 0$, whose Fourier transform gives $\omega_n^2 = c^2\|\mathbf{k}_3\|^2 + m_n^2 c^4/\hbar^2$. Differentiating $E = \hbar\omega_n$ with respect to $p = \hbar\|\mathbf{k}_3\|$ gives $v_{\text{gr},n} = dE/dp = c^2 p / E = c\sqrt{1 - m_n^2 c^4/E^2}$. Expanding $t(E) = D / v_{\text{gr},n}(E)$ to leading order in $(m_n c^2 / E)^2 \ll 1$ yields $\Delta t = t(E_1) - t(E_2) = \frac{D}{2c} m_n^2 c^4 (E_1^{-2} - E_2^{-2})$. Evaluating $R_{\text{eff}} = \hbar / (23\text{ TeV}/c)$ gives $8.579 \times 10^{-21}\text{ m}$ (verified in `verify_math.py`). $\blacksquare$
+in 4D Lorenz gauge $\partial^\mu A_\mu^{(n)} = 0$. Separating variables with eigenvalue $m_n^2$ yields $(\Box_4 + m_n^2 c^2/\hbar^2) A_\mu^{(n)} = 0$, whose Fourier transform gives $\omega_n^2 = c^2\|\mathbf{k}_3\|^2 + m_n^2 c^4/\hbar^2$. Differentiating $E = \hbar\omega_n$ with respect to $p = \hbar\|\mathbf{k}_3\|$ gives $v_{\text{gr},n} = dE/dp = c^2 p / E = c\sqrt{1 - m_n^2 c^4/E^2}$. Expanding $t(E) = D / v_{\text{gr},n}(E)$ to leading order in $(m_n c^2 / E)^2 \ll 1$ yields $\Delta t = t(E_1) - t(E_2) = \frac{D}{2c} m_n^2 c^4 (E_1^{-2} - E_2^{-2})$. Evaluating $R_{\text{eff}} = \hbar / (23\text{ TeV}/c)$ gives $8.579 \times 10^{-21}\text{ m}$ (verified in `verify_5d_sfed.py`). $\blacksquare$
 
 ---
 
@@ -122,7 +122,7 @@ in 4D Lorenz gauge $\partial^\mu A_\mu^{(n)} = 0$. Separating variables with eig
 Let $\mathcal{L} \subset \mathcal{M}_5$ be a static 4D worldtube (representing a finite event stream/lifetime) parameterized by block coordinate $\tau \in [\tau_i, \tau_f]$, and let $\Sigma_\lambda = \{X \in \mathcal{M}_5 \mid x^0 = c_0 \lambda\}$ be the foliation slice. Reversing the foliation orientation ($\lambda \mapsto -\lambda$) maps the ordered sequence of geometric cross-sections $\{\mathcal{L} \cap \Sigma_\lambda\}$ to its exact reverse $\{\mathcal{L} \cap \Sigma_{-\lambda}\}$. However, the *thermodynamic arrow of time* (entropy increase $dS/d\tau > 0$ and memory formation) is an intrinsic property of the boundary conditions and correlations on $\mathcal{L}$, not of the sign of $d\lambda$.
 
 **Proof:**
-For any geometric cross-section functional $A(\lambda) = \mathrm{Area}(\mathcal{L} \cap \Sigma_\lambda)$ (e.g., $A(\lambda) = \pi(R^2 - \lambda^2)$ for a sphere-through-plane, verified in `verify_math.py`), replacing $\lambda \mapsto -\lambda$ reverses the indexing order from $\lambda_1 < \lambda_2$ to $-\lambda_2 < -\lambda_1$. By contrast, in the Page–Wootters formalism (`giovannetti2015quantum`, `diaz2025parallel`), entropy $S(\tau) = -\mathrm{Tr}[\rho_S(\tau)\ln\rho_S(\tau)]$ and memory correlations $I(M:E|\tau)$ are functions of the conditionalized state $\rho_S(\tau) = \mathrm{Tr}_C[(|\tau\rangle\langle\tau| \otimes \mathbb{I}_S)|\Psi\rangle\rangle\langle\langle\Psi|]/p(\tau)$ evaluated along $\tau$. Re-indexing $\lambda \mapsto -\lambda$ merely relabels the sequence in reverse; an observer's internal physical memories at $\tau$ still correlate with $\tau' < \tau$ where $S(\tau') < S(\tau)$ unless the global boundary conditions on $\mathcal{L}$ are themselves inverted. $\blacksquare$
+For any geometric cross-section functional $A(\lambda) = \mathrm{Area}(\mathcal{L} \cap \Sigma_\lambda)$ (e.g., $A(\lambda) = \pi(R^2 - \lambda^2)$ for a sphere-through-plane, formalized in `FoliationVerification.CrossSection` and checked in `verify_5d_sfed.py`), replacing $\lambda \mapsto -\lambda$ reverses the indexing order from $\lambda_1 < \lambda_2$ to $-\lambda_2 < -\lambda_1$. By contrast, in the Page–Wootters formalism (`giovannetti2015quantum`, `diaz2025parallel`), entropy $S(\tau) = -\mathrm{Tr}[\rho_S(\tau)\ln\rho_S(\tau)]$ and memory correlations $I(M:E|\tau)$ are functions of the conditionalized state $\rho_S(\tau) = \mathrm{Tr}_C[(|\tau\rangle\langle\tau| \otimes \mathbb{I}_S)|\Psi\rangle\rangle\langle\langle\Psi|]/p(\tau)$ evaluated along $\tau$. Re-indexing $\lambda \mapsto -\lambda$ merely relabels the sequence in reverse; an observer's internal physical memories at $\tau$ still correlate with $\tau' < \tau$ where $S(\tau') < S(\tau)$ unless the global boundary conditions on $\mathcal{L}$ are themselves inverted. $\blacksquare$
 
 ---
 
@@ -146,7 +146,7 @@ Consider a smooth thick-brane warp profile $\sigma(w) = \ln\cosh(w / L_w)$ (so $
 **Proof:**
 For $\sigma(w) = \ln\cosh(w/L_w)$, Taylor expansion gives $\sigma(w) = \frac{w^2}{2L_w^2} + O(w^4/L_w^4)$ near $w=0$ ($\sigma'(0)=0$, $\sigma''(0)=L_w^{-2}$), while for $|w| \gg L_w$, $\ln\cosh(w/L_w) = |w|/L_w - \ln 2 + O(e^{-2|w|/L_w})$.
 In the Page–Wootters conditionalization, averaging $e^{-i\omega t'}$ over a Gaussian clock pointer distribution of width $\sigma_t(t) = \delta t_C \sqrt{t/\tau_0}$ yields $\langle e^{-i\omega t'}\rangle = e^{-i\omega t} \exp(-\frac{1}{2}\omega^2 \delta t_C^2 t/\tau_0) = e^{-i\omega t} e^{-\Gamma_{\mathrm{PW}}(\omega) t}$.
-For the dispersion relation $\omega^2 = c^2 k^2 [1 - \xi_n (E/E_{\mathrm{QG},n})^n]$ with $E = \hbar\omega$, differentiating implicitly gives $v_{\mathrm{gr}} = d\omega/dk \simeq c [1 - \frac{n+1}{2}\xi_n (E/E_{\mathrm{QG},n})^n]$, from which $\Delta c_{\mathrm{eff}}/c$ and the numerical bounds follow directly (all verified in `verify_math.py`). $\blacksquare$
+For the dispersion relation $\omega^2 = c^2 k^2 [1 - \xi_n (E/E_{\mathrm{QG},n})^n]$ with $E = \hbar\omega$, differentiating implicitly gives $v_{\mathrm{gr}} = d\omega/dk \simeq c [1 - \frac{n+1}{2}\xi_n (E/E_{\mathrm{QG},n})^n]$, from which $\Delta c_{\mathrm{eff}}/c$ and the numerical bounds follow directly (all verified in `verify_5d_sfed.py`). $\blacksquare$
 
 ---
 
@@ -166,7 +166,7 @@ For the dispersion relation $\omega^2 = c^2 k^2 [1 - \xi_n (E/E_{\mathrm{QG},n})
    - *(UV completion)* 5D Einstein–Hilbert gravity is perturbatively non-renormalizable ($[G_5] = M^{-3}$), requiring a UV-complete quantum gravity embedding.
 
 **Proof:**
-On the IR brane at $w = L$, the induced metric is $g_{\mathrm{ind},\mu\nu} = e^{-2kL}\eta_{\mu\nu}$ with $\sqrt{-g_{\mathrm{ind}}} = e^{-4kL}$. The brane action $S_{\mathrm{IR}} = \int d^4x\, e^{-4kL} [e^{2kL}\eta^{\mu\nu} D_\mu \Phi_{\mathrm{IR}}^\dagger D_\nu \Phi_{\mathrm{IR}} - \lambda(|\Phi_{\mathrm{IR}}|^2 - v_5^2)^2]$ becomes canonically normalized upon redefining $\Phi \equiv e^{-kL}\Phi_{\mathrm{IR}}$, which rescales the VEV/mass parameter to $v_4 = e^{-kL} v_5$, giving $M_{\mathrm{IR}} = e^{-kL} M_{\mathrm{Pl}}$ (verified numerically in `verify_math.py`). The 5D Einstein–Hilbert reduction to 4D Einstein–Maxwell–dilaton follows identically from the standard Kaluza–Klein Ricci scalar decomposition (`overduin1997kaluza`). $\blacksquare$
+On the IR brane at $w = L$, the induced metric is $g_{\mathrm{ind},\mu\nu} = e^{-2kL}\eta_{\mu\nu}$ with $\sqrt{-g_{\mathrm{ind}}} = e^{-4kL}$. The brane action $S_{\mathrm{IR}} = \int d^4x\, e^{-4kL} [e^{2kL}\eta^{\mu\nu} D_\mu \Phi_{\mathrm{IR}}^\dagger D_\nu \Phi_{\mathrm{IR}} - \lambda(|\Phi_{\mathrm{IR}}|^2 - v_5^2)^2]$ becomes canonically normalized upon redefining $\Phi \equiv e^{-kL}\Phi_{\mathrm{IR}}$, which rescales the VEV/mass parameter to $v_4 = e^{-kL} v_5$, giving $M_{\mathrm{IR}} = e^{-kL} M_{\mathrm{Pl}}$ (verified numerically in `verify_5d_sfed.py`). The 5D Einstein–Hilbert reduction to 4D Einstein–Maxwell–dilaton follows identically from the standard Kaluza–Klein Ricci scalar decomposition (`overduin1997kaluza`). $\blacksquare$
 
 ---
 
@@ -190,7 +190,7 @@ The three structural TOE gaps identified in Theorem 6 are closed simultaneously 
 **Proof:**
 (1) Since $\dim(\mathbb{CP}^2)=4$, $\dim(S^2)=2$, and $\dim(S^1)=1$, $\dim(K_7)=7$ and $\dim(\mathcal{M}_4 \times K_7)=11$; the Killing algebra $[K^a, K^b] = f^{abc} K^c$ of $\mathrm{SU}(3) \times \mathrm{SO}(3) \times \mathrm{U}(1)$ induces the exact Yang–Mills field strength $F_{\mu\nu}^a$ upon dimensional reduction of the 11D Ricci scalar (`duff1994kaluza`).
 (2) Under $\mathbb{Z}_2$ reflection $w \mapsto -w$, the Dirac operator $\gamma^5 \partial_w$ flips sign, forcing $\psi_L$ and $\psi_R$ to carry opposite $\mathbb{Z}_2$ parities; only even modes survive at $w=0, L$, and integrating the 5D/11D Yukawa term $\int_0^L dw\, \sqrt{-g}\, H \bar{\Psi}_L \Psi_R$ against $H \propto \delta(w-L)$ yields $m_f / M_{\mathrm{IR}} \propto e^{-(c_L + c_R - 1)kL}$ (`gherghetta2000bulk`).
-(3) Under $t \to b^{-z} t$, $\mathbf{x} \to b^{-1}\mathbf{x}$, the kinetic term $\frac{1}{G_D}\int dt\, d^{d_{\mathrm{space}}}x\, K_{ij}K^{ij}$ has scaling $[dt\,d^{d_{\mathrm{space}}}x] = -(z+d_{\mathrm{space}})$ and $[K_{ij}^2] = 2z$, fixing $[G_D]_{\mathrm{UV}} = z - d_{\mathrm{space}}$ (zero at $z = d_{\mathrm{space}} = 3$ on the 3+1D brane). Differentiating $\omega(k) = ck[1 + \alpha(k/M_{\mathrm{UV}})^{2z-2}]^{1/2}$ with respect to $k$ at $z=3$ yields $v_{\mathrm{gr}}/c - 1 \simeq \frac{5}{2}\alpha(E/E_{\mathrm{UV}})^4$ (verified numerically in `verify_math.py`). $\blacksquare$
+(3) Under $t \to b^{-z} t$, $\mathbf{x} \to b^{-1}\mathbf{x}$, the kinetic term $\frac{1}{G_D}\int dt\, d^{d_{\mathrm{space}}}x\, K_{ij}K^{ij}$ has scaling $[dt\,d^{d_{\mathrm{space}}}x] = -(z+d_{\mathrm{space}})$ and $[K_{ij}^2] = 2z$, fixing $[G_D]_{\mathrm{UV}} = z - d_{\mathrm{space}}$ (zero at $z = d_{\mathrm{space}} = 3$ on the 3+1D brane). Differentiating $\omega(k) = ck[1 + \alpha(k/M_{\mathrm{UV}})^{2z-2}]^{1/2}$ with respect to $k$ at $z=3$ yields $v_{\mathrm{gr}}/c - 1 \simeq \frac{5}{2}\alpha(E/E_{\mathrm{UV}})^4$ (verified numerically in `verify_5d_sfed.py`). $\blacksquare$
 
 ---
 

@@ -36,19 +36,18 @@ Under a gauge/diffeomorphism variation $\delta_\Lambda$ on $\mathcal{M}_{11}$ wi
 
 ---
 
-### Theorem 2: 1-Loop Anisotropic RG Flow of $\mathrm{Diff}_{\mathcal{F}}$ Gravity
+### Theorem 2: 1-Loop Anisotropic RG Flow of $\mathrm{Diff}_{\mathcal{F}}$ Gravity & Lorentz-Recovery Scope
 
 **Statement:**
 In the 3+1D IR effective action of non-projectable Hořava–Lifshitz gravity (`blas2010consistent`, `wang2017gravity`, `barvinsky2016renormalization`) invariant under $\mathrm{Diff}_{\mathcal{F}}$:
 $$S_{\mathrm{HL}} = \frac{1}{16\pi G_{\mathrm{HL}}} \int dt\, d^3x\, N\sqrt{g} \left( K_{ij}K^{ij} - \lambda K^2 + \beta R - \alpha a_i a^i + \sum_{s=2}^{3} \kappa_s \mathcal{O}_{2s}(\nabla, R_{ij}, a_i) \right),$$
 where $a_i = \partial_i \ln N$ and $\beta(\mu) \equiv c_{\mathrm{eff}}^2(\mu) / u_0^2$:
-1. **UV Asymptotic Scaling:** At $z = 3$ on the 3+1D brane ($[G_{\mathrm{HL}}]_{\mathrm{UV}} = 0$; $z = 10$ in 11D), the dimension-6 operators $\kappa_3 \mathcal{O}_6$ render 1-loop divergences power-counting renormalizable (`barvinsky2016renormalization`).
-2. **1-Loop Beta Functions & IR Lorentz Recovery:** The 1-loop RG flow equations
-   $$\mu \frac{d\lambda}{d\mu} = \beta_\lambda(\lambda, \alpha, \beta) = b_\lambda (\lambda - 1) + \mathcal{O}(\alpha, (\lambda-1)^2), \qquad \mu \frac{d\beta}{d\mu} = \beta_\beta(\lambda, \alpha, \beta),$$
-   possess an IR fixed surface $(\lambda, \beta, \alpha) \to (1, 1, 0)$ (for $b_\lambda > 0$), driving $c_{\mathrm{eff}}(\mu_{\mathrm{IR}}) \to u^0 = c_0$ and recovering 3+1D Lorentz invariance while maintaining khronon scalar stability $c_s^2 = \frac{2-\alpha}{\alpha}\frac{1-\lambda}{1-3\lambda} > 0$.
+1. **Formal Khronon Positivity (`FoliationVerification.Khronon`):** For $0 < \alpha < 2$, the khronon scalar sound speed $c_s^2 = \frac{2-\alpha}{\alpha}\frac{\lambda-1}{3\lambda-1}$ satisfies $c_s^2 > 0 \iff (\lambda > 1 \lor \lambda < 1/3)$, and along $\alpha = \kappa(\lambda - 1)$ ($\kappa > 0$), $\lim_{\lambda \to 1^+} c_s^2 = 1/\kappa$.
+2. **1-Loop Projectable RG Flow (`hl_rg_flow.py`, `experiments/hl_rg_arms_results.json`):** Reproducing the published 1-loop (3+1)D projectable HL $\beta$-functions (`arXiv:2110.14688`) and (2+1)D $\beta$-functions (`arXiv:1706.06809`) shows that all 4 finite-$\lambda$ UV fixed points sit at $\lambda < 1/3$, never flow to $\lambda = 1$ in the IR, and $\beta_\lambda$ exhibits a $1/(\lambda - 1)$ pole with $\partial\beta_\lambda/\partial\lambda < 0$ around $\lambda = 1$ (refuting naive toy power-law IR attraction).
+3. **Phenomenological & Rescue-Arm Constraints (`lorentz_recovery_arms.py`):** Over $43{,}200$ $(\alpha, \beta, \lambda - 1)$ grid points subject to GW170817, solar-system PPN ($\alpha_1, \alpha_2$), BBN, Cherenkov ($c_s^2 \ge 1$), and $M_{\mathrm{SC}} > 1\text{ meV}$ bounds, $16{,}584$ points are viable with $c_s^2 \in [1.0, 7.46 \times 10^{14}]$. Standalone matter RG requires $\ge 10^{34}$ e-folds (`arXiv:0906.3477`), whereas SUSY protects matter ($m_{\mathrm{SUSY}}/M_* \le 10^{-11}$) without directly supersymmetrizing the khronon (`arXiv:1109.4495`) and strong coupling $M_* \le \sqrt{\alpha} M_{\mathrm{Pl}}$ (`arXiv:0912.0550`) prevents perturbative $\lambda \to 1, \alpha \to 0$ recovery. Thus IR Lorentz recovery $(\lambda, \beta, \alpha) \to (1, 1, 0)$ remains an **open conjecture** (`unif11d.t2.ir_lorentz_recovery_conjecture`).
 
-**Proof:**
-In the $\mathrm{Diff}_{\mathcal{F}}$ background-field expansion around flat space, the 1-loop effective action computed via heat-kernel methods (`barvinsky2016renormalization`) generates logarithmic divergences proportional to $K_{ij}K^{ij}$, $K^2$, $R$, and $a_i a^i$. Linearizing $\mu\, d(\lambda - 1)/d\mu = b_\lambda(\lambda - 1)$ with $b_\lambda > 0$ yields $(\lambda(\mu) - 1) = (\lambda_{\mathrm{UV}} - 1)(\mu/\mu_{\mathrm{UV}})^{b_\lambda} \to 0$ as $\mu \to \mu_{\mathrm{IR}}$. Setting $\lambda = 1 + \epsilon$, $\alpha = 2\epsilon$ ($\epsilon > 0$) gives $c_s^2 = \frac{2-2\epsilon}{2\epsilon}\frac{-\epsilon}{-2-3\epsilon} \to \frac{1}{2} > 0$, avoiding ghosts and gradient instabilities (verified in `verify_11d_unification.py`). $\blacksquare$
+**Evidence Summary:**
+The khronon positivity region and $\lambda \to 1^+$ limit are machine-checked in Lean 4 (`FoliationVerification.Khronon.cs_sq_pos_iff`, `cs_sq_tendsto_inv_kappa`); the 1-loop fixed points, `solve_ivp` trajectories, PPN/Cherenkov scans, and matter/SUSY/strong-coupling bounds are evaluated in `hl_rg_flow.py` and `lorentz_recovery_arms.py` and checked by `verify_11d_unification.py`. $\blacksquare$
 
 ---
 
@@ -91,17 +90,11 @@ Contrast Physics-Informed Neural Networks (PINNs), which minimize a *hardcoded* 
    - The Gullstrand–Painlevé invertible coordinate flow (`liu2022machine`) rendering the spatial slice flat ($g_{rr}^{\mathrm{GP}} = -1$).
 2. **Fundamental Identifiability Limit:** Purely observational trajectory discovery is invariant under (i) global radial/temporal rescaling $(r, r_s) \mapsto (\kappa r, \kappa r_s)$ and (ii) coordinate diffeomorphisms $q \mapsto \tilde{q}(q)$ preserving Euler–Lagrange stationarity. Consequently, fixing absolute scale, UV unitarity, and causal lightcone structure requires explicit physical priors (e.g., asymptotic $c_0$, unitarity, and $\mathrm{Diff}_{\mathcal{F}}$ causality) for out-of-distribution generalization.
 
-**Proof:**
-Eliminating the unknown trajectory-specific constants $\ln L_z$ and $E_\infty$ by mean-centering $\ln\dot{\phi} + p\ln r$ and differencing $f_\theta(r_i)\dot{t}_i - f_\theta(r_0)\dot{t}_0 = 0$ yields a convex linear least-squares problem whose unique global minimum recovers $p = 2$ and $f_\theta(r) = 1 - r_s/r$ (`world_model_discovery.py`). Applying the Gullstrand–Painlevé Jacobian $dt_{\mathrm{GP}}/dr = \sqrt{r_s/r}/(1 - r_s/r)$ transforms $g_{rr}^{\mathrm{Sch}} = -(1 - r_s/r)^{-1}$ to $g_{rr}^{\mathrm{GP}} = -1$ identically. However, replacing $(r, r_s) \mapsto (\kappa r, \kappa r_s)$ leaves $r_s/r$ invariant, proving that scale-fixing and causal-prior constraints cannot be inferred from dimensionless trajectory ratios alone (verified in `verify_11d_unification.py`). $\blacksquare$
+**Evidence Summary:**
+Eliminating the unknown trajectory-specific constants $\ln L_z$ and $E_\infty$ by mean-centering $\ln\dot{\phi} + p\ln r$ and differencing $f_\theta(r_i)\dot{t}_i - f_\theta(r_0)\dot{t}_0 = 0$ yields a convex linear least-squares problem whose unique global minimum recovers $p = 2$ and $f_\theta(r) = 1 - r_s/r$ in the areal chart (`world_model_discovery.py`). The Gullstrand–Painlevé spatial flatness identity $g_{rr}^{\mathrm{GP}} = -1$ and Cholesky positive-definiteness $L L^T \succ 0$ are formally proven in Lean 4 (`FoliationVerification.Metric.gullstrand_painleve_g_rr_eq_neg_one`, `FoliationVerification.WorldModel.cholesky_metric_posDef`). Empirical 5-seed multi-chart identifiability (`areal_r`, `isotropic`, `gullstrand_painleve`, `smooth_diffeo`, `global_scale`) is evaluated in `identifiability_arms.py` (`experiments/identifiability_arms_results.json`), confirming covariant pullback conservation (`< 1e-12` relative std), global-scale degeneracy (`raw -w_1 = c r_s`), and shift-induced bias in `gullstrand_painleve` (`f_err = 1.40e-1`). $\blacksquare$
 
 ---
 
-## 3. Verification Log (`verify_11d_unification.py` & `world_model_discovery.py`)
+## 3. Claim Ledger & Verification (`claim_ledger.py`)
 
-Executed `uv run python src/foliation_light_unification/verify_11d_unification.py` (Python 3.12.13, exit code 0):
-- `[PASS] Theorem 1 (Orbifold Anomalies): 4 gauge/grav anomalies = 0, Witten SU(2) doublets = 4 (even).`
-- `[PASS] Theorem 2 (1-Loop HL RG): eps_IR=5.62e-07, khronon c_s^2=0.499999 > 0, c_eff -> u_0.`
-- `[PASS] Theorem 3 (Curved-Sphere Piercing): 2-intersection chord & tunneling delay verified.`
-- `[PASS] Theorem 4 (0D Null & Shapiro): ds^2=0, dt_1PN=1.195e-04 s, dt_2PN_scale=2.463e-10 s, (Lw/r0)^2=7.24e-54.`
-- `[PASS] Self-Supervised Discovery: p_ang=2.000000 (std=1.23e-16), f_theta(r)=1 + (-1.000000)/r + (-0.000000)/r^2 (E_std=1.14e-16).`
-- `[PASS] Theorem 5 (World-Model Identifiability & Gauge Equivalence) verified.`
+All mathematical, empirical, assumed, observational, and open claims across `verify_5d_sfed.py` and `verify_11d_unification.py` are tracked in `src/foliation_light_unification/claim_ledger.py` and verified by `tests/test_claim_ledger.py` and `tests/test_theory_verifications.py`.
