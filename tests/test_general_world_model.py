@@ -95,9 +95,16 @@ def test_experiment_arms_config_and_components() -> None:
         "capacity_res",
         "occam_anneal",
         "denoiser_t0",
+        "cap_denoiser",
+        "cap_denoiser_occ",
         "combined",
     ]
     assert arms["baseline"] == ExperimentArmConfig()
+    assert arms["cap_denoiser"].lag_hidden == 96
+    assert arms["cap_denoiser"].use_t0_edge_filter is True
+    assert arms["cap_denoiser"].bptt_preserve_grad is False
+    assert arms["cap_denoiser_occ"].occam_metric_weight == 5e-4
+    assert arms["cap_denoiser_occ"].e_var_weight == 0.1
 
     # 4-layer RealNVP flow exact inverse for 2D and 3D
     for dof in (2, 3):

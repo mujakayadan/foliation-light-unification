@@ -78,6 +78,25 @@ def get_experiment_arms() -> dict[str, ExperimentArmConfig]:
             name="denoiser_t0",
             use_t0_edge_filter=True,
         ),
+        "cap_denoiser": ExperimentArmConfig(
+            name="cap_denoiser",
+            lag_hidden=96,
+            lag_res_blocks=3,
+            flow_hidden=48,
+            flow_layers=4,
+            use_t0_edge_filter=True,
+        ),
+        "cap_denoiser_occ": ExperimentArmConfig(
+            name="cap_denoiser_occ",
+            lag_hidden=96,
+            lag_res_blocks=3,
+            flow_hidden=48,
+            flow_layers=4,
+            occam_metric_weight=5e-4,
+            occam_vec_weight=5e-3,
+            e_var_weight=0.1,
+            use_t0_edge_filter=True,
+        ),
         "combined": ExperimentArmConfig(
             name="combined",
             bptt_preserve_grad=True,
@@ -1221,6 +1240,7 @@ def evaluate_experiment_arms_run(
     device: torch.device | None = None,
     k_rollout: int = 10,
     roll_every: int = 1,
+    arm_names: list[str] | tuple[str, ...] | None = None,
 ) -> dict[str, dict[str, float]]:
     """Evaluate BaselineMLP/PINN/SymplecticHNN and all 6 SSWM arms head-to-head."""
     dev = resolve_device(device)
@@ -1273,7 +1293,10 @@ def evaluate_experiment_arms_run(
     mse, ed = _rk4_rollout(hnn, ood_b, q_init=q0_raw, qd_init=qd0_raw)
     out["SymplecticHNN"] = {"ood_mse": mse, "energy_drift": ed}
 
-    for arm_name, arm_cfg in get_experiment_arms().items():
+    all_arms = get_experiment_arms()
+    selected = list(all_arms.keys()) if arm_names is None else list(arm_names)
+    for arm_name in selected:
+        arm_cfg = all_arms[arm_name]
         out[f"SSWM_{arm_name}"] = _train_and_eval_sswm_arm(
             train_b=train_b,
             ood_b=ood_b,
