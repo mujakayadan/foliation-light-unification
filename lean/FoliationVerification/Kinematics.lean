@@ -79,13 +79,13 @@ theorem hasDerivAt_dispersionOmega {u0 kw k : ℝ} (hk : 0 < k) :
     HasDerivAt (dispersionOmega u0 kw) (u0 * k / Real.sqrt (k ^ 2 + kw ^ 2)) k := by
   unfold dispersionOmega
   have hinner : HasDerivAt (fun x : ℝ => x ^ 2 + kw ^ 2) (2 * k) k := by
-    simpa using (hasDerivAt_pow 2 k).add_const (kw ^ 2)
+    simpa using (hasDerivAt_pow 2 k).add (hasDerivAt_const k (kw ^ 2))
   have hsqrt : HasDerivAt (fun x : ℝ => Real.sqrt (x ^ 2 + kw ^ 2))
       ((2 * k) / (2 * Real.sqrt (k ^ 2 + kw ^ 2))) k :=
     HasDerivAt.sqrt hinner (by positivity)
   have hmul : HasDerivAt (fun x : ℝ => u0 * Real.sqrt (x ^ 2 + kw ^ 2))
-      (u0 * ((2 * k) / (2 * Real.sqrt (k ^ 2 + kw ^ 2)))) k :=
-    HasDerivAt.const_mul u0 hsqrt
+      (u0 * ((2 * k) / (2 * Real.sqrt (k ^ 2 + kw ^ 2)))) k := by
+    simpa using (hasDerivAt_const k u0).mul hsqrt
   have hsqrt_ne : Real.sqrt (k ^ 2 + kw ^ 2) ≠ 0 :=
     (Real.sqrt_pos.mpr (by positivity)).ne'
   have hval : u0 * k / Real.sqrt (k ^ 2 + kw ^ 2) =
@@ -107,8 +107,8 @@ theorem phase_group_velocity_product_of_hasDerivAt {ω : ℝ → ℝ} {u0 kw k �
     simpa [mul_assoc] using hp
   have h2 : HasDerivAt (fun x => u0 ^ 2 * (x ^ 2 + kw ^ 2)) (u0 ^ 2 * (2 * k)) k := by
     have hpoly : HasDerivAt (fun x : ℝ => x ^ 2 + kw ^ 2) (2 * k) k := by
-      simpa using (hasDerivAt_pow 2 k).add_const (kw ^ 2)
-    exact HasDerivAt.const_mul (u0 ^ 2) hpoly
+      simpa using (hasDerivAt_pow 2 k).add (hasDerivAt_const k (kw ^ 2))
+    simpa using (hasDerivAt_const k (u0 ^ 2)).mul hpoly
   have hfun : (fun x => ω x ^ 2) = (fun x => u0 ^ 2 * (x ^ 2 + kw ^ 2)) :=
     funext hrel
   rw [hfun] at h1
