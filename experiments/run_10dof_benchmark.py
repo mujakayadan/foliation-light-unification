@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from foliation_light_unification.general_world_model import (  # noqa: E402
     GeneralSelfSupervisedWorldModel,
-    evaluate_single_run,
+    evaluate_experiment_arms_run,
 )
 
 
@@ -131,16 +131,18 @@ def main() -> None:
     seeds = [11, 22, 33]
     epochs = 120
     noise_std = 1e-2
+    arm_names = ["baseline", "cap_denoiser", "cap_denoiser_occ"]
     t0 = time.perf_counter()
     runs: list[dict[str, dict[str, float]]] = []
     for s in seeds:
         t_s = time.perf_counter()
-        run = evaluate_single_run(
+        run = evaluate_experiment_arms_run(
             "FPUT10D",
             noise_std=noise_std,
             seed=s,
             epochs=epochs,
             device=device,
+            arm_names=arm_names,
         )
         if device.type == "cuda":
             torch.cuda.synchronize()
@@ -161,6 +163,7 @@ def main() -> None:
         "epochs": epochs,
         "noise_std": noise_std,
         "seeds": seeds,
+        "arm_names": arm_names,
         "wall_clock_seconds": total_time,
         "jvp_speedup": jvp_timings,
         "per_seed_runs": {str(s): r for s, r in zip(seeds, runs, strict=True)},

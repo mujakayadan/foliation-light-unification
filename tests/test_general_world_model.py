@@ -5,6 +5,7 @@ from __future__ import annotations
 import torch
 
 from foliation_light_unification.general_world_model import (
+    ExperimentArmConfig,
     GeneralSelfSupervisedWorldModel,
     InvertibleCoordinateFlow,
     LatentTrajectoryDenoiser,
@@ -20,6 +21,7 @@ from foliation_light_unification.general_world_model import (
     generate_orbital_5d_3dof,
     generate_schwarzschild_cartesian,
     generate_thick_brane_5d,
+    get_experiment_arms,
 )
 
 
@@ -92,7 +94,10 @@ def _reference_loop_predict_accel(
 ) -> torch.Tensor:
     """Exact O(dof) reference loop implementation of Euler-Lagrange Coriolis term."""
     with torch.enable_grad():
-        q_r = q.detach().requires_grad_(True)
+        if model.arm_config.bptt_preserve_grad:
+            q_r = q if q.requires_grad else q.detach().requires_grad_(True)
+        else:
+            q_r = q.detach().requires_grad_(True)
         m_mat, a_vec, v_pot = model._metric_potential(q_r)
         kin = 0.5 * torch.einsum("...i,...ij,...j->...", q_dot, m_mat, q_dot)
         lag = kin + (a_vec * q_dot).sum(dim=-1) - v_pot
@@ -123,6 +128,7 @@ def _reference_loop_predict_accel(
 
 def test_jvp_coriolis_matches_reference_loop_forward_and_grad() -> None:
     """Verify O(1)-in-dof JVP Coriolis matches reference loop (<1e-5) for dof=2,3,10."""
+    arms = get_experiment_arms()
     for dof in (2, 3, 10):
         torch.manual_seed(100 + dof)
         model_jvp = GeneralSelfSupervisedWorldModel(dof=dof)
@@ -152,6 +158,30 @@ def test_jvp_coriolis_matches_reference_loop_forward_and_grad() -> None:
             if p_ref.grad is not None:
                 assert p_jvp.grad is not None, f"Missing grad for {name}"
                 assert (p_jvp.grad - p_ref.grad).abs().max().item() < 1e-5
+
+    # Also verify equivalence with bptt_preserve_grad=True (combined arm, spatial q grad)
+    torch.manual_seed(202)
+    m_bptt_jvp = GeneralSelfSupervisedWorldModel(dof=3, arm_config=arms["combined"])
+    with torch.no_grad():
+        for param in m_bptt_jvp.parameters():
+            param.add_(0.05 * torch.randn_like(param))
+    m_bptt_ref = GeneralSelfSupervisedWorldModel(dof=3, arm_config=arms["combined"])
+    m_bptt_ref.load_state_dict(m_bptt_jvp.state_dict())
+
+    q_jvp = torch.randn(4, 3, requires_grad=True)
+    q_ref = q_jvp.detach().clone().requires_grad_(True)
+    qd_jvp = torch.randn(4, 3, requires_grad=True)
+    qd_ref = qd_jvp.detach().clone().requires_grad_(True)
+
+    a_jvp = m_bptt_jvp.predict_accel(q_jvp, qd_jvp)
+    a_ref = _reference_loop_predict_accel(m_bptt_ref, q_ref, qd_ref)
+    assert (a_jvp - a_ref).abs().max().item() < 1e-5
+    (a_jvp**2).mean().backward()
+    (a_ref**2).mean().backward()
+    assert q_jvp.grad is not None and q_ref.grad is not None
+    assert (q_jvp.grad - q_ref.grad).abs().max().item() < 1e-5
+    assert qd_jvp.grad is not None and qd_ref.grad is not None
+    assert (qd_jvp.grad - qd_ref.grad).abs().max().item() < 1e-5
 
 
 def test_fput_10dof_generator_shapes_and_energy_conservation() -> None:
@@ -184,32 +214,93 @@ def test_general_sswm_10dof_forward_and_backward() -> None:
     """Verify GeneralSelfSupervisedWorldModel(dof=10) forward + RK2 backward pass."""
     torch.manual_seed(7)
     batch = generate_fput_10dof(4, 15, (0.2, 0.5), noise_std=1e-2, seed=7)
-    model = GeneralSelfSupervisedWorldModel(dof=10)
+    arms = get_experiment_arms()
+    for arm_cfg in (None, arms["cap_denoiser"]):
+        model = GeneralSelfSupervisedWorldModel(dof=10, arm_config=arm_cfg)
 
-    # Check exact flow invertibility at dof=10
-    z = model.flow(batch.q)
-    assert torch.allclose(model.flow.inverse(z), batch.q, atol=1e-5)
+        # Check exact flow invertibility at dof=10
+        z = model.flow(batch.q)
+        assert torch.allclose(model.flow.inverse(z), batch.q, atol=1e-5)
 
-    # Check predict_accel shape and finite values
-    acc = model.predict_accel(batch.q, batch.q_dot)
-    assert acc.shape == (4, 15, 10)
-    assert torch.isfinite(acc).all()
+        # Check predict_accel shape and finite values
+        acc = model.predict_accel(batch.q, batch.q_dot)
+        assert acc.shape == (4, 15, 10)
+        assert torch.isfinite(acc).all()
 
-    # Check full SSWM training loss including K-step RK2 rollout backward pass
+        # Check full SSWM training loss including K-step RK2 rollout backward pass
+        loss = _sswm_training_loss(
+            model,
+            batch,
+            use_denoiser=True,
+            use_invariant=True,
+            use_occam=True,
+            k_rollout=5,
+            include_rollout=True,
+        )
+        assert torch.isfinite(loss)
+        loss.backward()
+        grads_present = sum(
+            1
+            for p in model.parameters()
+            if p.grad is not None and torch.isfinite(p.grad).all()
+        )
+        assert grads_present == sum(1 for _ in model.parameters())
+
+
+def test_experiment_arms_config_and_components() -> None:
+    """Verify all 8 experiment arm configs, 4-layer flow, t0 edge filter, and BPTT."""
+    arms = get_experiment_arms()
+    assert list(arms.keys()) == [
+        "baseline",
+        "bptt_window",
+        "capacity_res",
+        "occam_anneal",
+        "denoiser_t0",
+        "cap_denoiser",
+        "cap_denoiser_occ",
+        "combined",
+    ]
+    assert arms["baseline"] == ExperimentArmConfig()
+    assert arms["cap_denoiser"].lag_hidden == 96
+    assert arms["cap_denoiser"].use_t0_edge_filter is True
+    assert arms["cap_denoiser"].bptt_preserve_grad is False
+    assert arms["cap_denoiser_occ"].occam_metric_weight == 5e-4
+    assert arms["cap_denoiser_occ"].e_var_weight == 0.1
+
+    # 4-layer RealNVP flow exact inverse for 2D and 3D
+    for dof in (2, 3):
+        flow = InvertibleCoordinateFlow(dof=dof, hidden=48, n_layers=4)
+        q = torch.randn(8, 6, dof)
+        q_rec = flow.inverse(flow(q))
+        assert torch.allclose(q, q_rec, atol=1e-5)
+
+    # Dedicated t=0 5-tap edge filter uses x[:, 3:5, :] whereas baseline does not
+    x_a = torch.randn(2, 6, 2)
+    x_b = x_a.clone()
+    x_b[:, 4, :] += 10.0
+    den_base = LatentTrajectoryDenoiser(use_t0_edge_filter=False)
+    den_t0 = LatentTrajectoryDenoiser(use_t0_edge_filter=True)
+    assert torch.allclose(den_base(x_a)[:, 0, :], den_base(x_b)[:, 0, :])
+    assert not torch.allclose(den_t0(x_a)[:, 0, :], den_t0(x_b)[:, 0, :])
+
+    # bptt_preserve_grad=True preserves spatial gradients d(a)/d(q)
+    sswm_comb = GeneralSelfSupervisedWorldModel(dof=2, arm_config=arms["combined"])
+    q_req = torch.randn(3, 2, requires_grad=True)
+    qd_req = torch.randn(3, 2)
+    acc = sswm_comb.predict_accel(q_req, qd_req)
+    grad_q = torch.autograd.grad(acc.sum(), q_req)[0]
+    assert torch.isfinite(grad_q).all()
+    assert grad_q.abs().sum() > 0.0
+
+    # Combined arm full training loss backward smoke test
+    batch = generate_thick_brane_5d(4, 15, (-1.0, 1.0), noise_std=1e-2, seed=7)
     loss = _sswm_training_loss(
-        model,
+        sswm_comb,
         batch,
         use_denoiser=True,
         use_invariant=True,
         use_occam=True,
         k_rollout=5,
-        include_rollout=True,
     )
-    assert torch.isfinite(loss)
     loss.backward()
-    grads_present = sum(
-        1
-        for p in model.parameters()
-        if p.grad is not None and torch.isfinite(p.grad).all()
-    )
-    assert grads_present == sum(1 for _ in model.parameters())
+    assert torch.isfinite(loss)
