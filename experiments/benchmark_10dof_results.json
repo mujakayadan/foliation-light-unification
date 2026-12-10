@@ -1,0 +1,155 @@
+{
+  "system": "FPUT10D",
+  "dof": 10,
+  "phase_space_dim": 20,
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 5070",
+  "epochs": 120,
+  "noise_std": 0.01,
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "arm_names": [
+    "baseline",
+    "cap_denoiser",
+    "cap_denoiser_occ"
+  ],
+  "wall_clock_seconds": 634.2858367999997,
+  "jvp_speedup": {
+    "dof_2": {
+      "ref_loop_ms": 18.289562500001466,
+      "jvp_ms": 14.812075000008917,
+      "speedup": 1.2347738247335673
+    },
+    "dof_3": {
+      "ref_loop_ms": 21.900300000027073,
+      "jvp_ms": 14.686625000024378,
+      "speedup": 1.491173091162246
+    },
+    "dof_10": {
+      "ref_loop_ms": 54.309299999999894,
+      "jvp_ms": 16.407750000041688,
+      "speedup": 3.3099785162415265
+    }
+  },
+  "per_seed_runs": {
+    "11": {
+      "BaselineMLP": {
+        "ood_mse": 0.016247380524873734,
+        "energy_drift": 0.16472381353378296
+      },
+      "PINN": {
+        "ood_mse": 0.016247263178229332,
+        "energy_drift": 0.1647241711616516
+      },
+      "SymplecticHNN": {
+        "ood_mse": 0.0514523908495903,
+        "energy_drift": 0.17283867299556732
+      },
+      "SSWM_baseline": {
+        "ood_mse": 0.04763452336192131,
+        "energy_drift": 0.21285058557987213
+      },
+      "SSWM_cap_denoiser": {
+        "ood_mse": 0.021355167031288147,
+        "energy_drift": 0.143687441945076
+      },
+      "SSWM_cap_denoiser_occ": {
+        "ood_mse": 0.040832389146089554,
+        "energy_drift": 0.1628701239824295
+      }
+    },
+    "22": {
+      "BaselineMLP": {
+        "ood_mse": 0.03567756339907646,
+        "energy_drift": 0.19221962988376617
+      },
+      "PINN": {
+        "ood_mse": 0.035677336156368256,
+        "energy_drift": 0.19221968948841095
+      },
+      "SymplecticHNN": {
+        "ood_mse": 0.09188923984766006,
+        "energy_drift": 0.17336541414260864
+      },
+      "SSWM_baseline": {
+        "ood_mse": 0.08229672908782959,
+        "energy_drift": 0.20738919079303741
+      },
+      "SSWM_cap_denoiser": {
+        "ood_mse": 0.05541054904460907,
+        "energy_drift": 0.19570404291152954
+      },
+      "SSWM_cap_denoiser_occ": {
+        "ood_mse": 0.06965913623571396,
+        "energy_drift": 0.21192888915538788
+      }
+    },
+    "33": {
+      "BaselineMLP": {
+        "ood_mse": 0.035153958946466446,
+        "energy_drift": 0.17011719942092896
+      },
+      "PINN": {
+        "ood_mse": 0.03515375405550003,
+        "energy_drift": 0.17011778056621552
+      },
+      "SymplecticHNN": {
+        "ood_mse": 0.08728504180908203,
+        "energy_drift": 0.10604279488325119
+      },
+      "SSWM_baseline": {
+        "ood_mse": 0.05802527815103531,
+        "energy_drift": 0.13479773700237274
+      },
+      "SSWM_cap_denoiser": {
+        "ood_mse": 0.03253043815493584,
+        "energy_drift": 0.14821960031986237
+      },
+      "SSWM_cap_denoiser_occ": {
+        "ood_mse": 0.05788949877023697,
+        "energy_drift": 0.13483382761478424
+      }
+    }
+  },
+  "results": {
+    "BaselineMLP": {
+      "ood_mse_mean": 0.029026300956805546,
+      "ood_mse_std": 0.011069965942130604,
+      "energy_drift_mean": 0.17568688094615936,
+      "energy_drift_std": 0.014569522758394345
+    },
+    "PINN": {
+      "ood_mse_mean": 0.029026117796699207,
+      "ood_mse_std": 0.011069908697639698,
+      "energy_drift_mean": 0.17568721373875937,
+      "energy_drift_std": 0.014569310944991995
+    },
+    "SymplecticHNN": {
+      "ood_mse_mean": 0.0768755575021108,
+      "ood_mse_std": 0.022137134229072746,
+      "energy_drift_mean": 0.15074896067380905,
+      "energy_drift_std": 0.03871757106054861
+    },
+    "SSWM_baseline": {
+      "ood_mse_mean": 0.06265217686692874,
+      "ood_mse_std": 0.01778829025627953,
+      "energy_drift_mean": 0.18501250445842743,
+      "energy_drift_std": 0.0435729143075564
+    },
+    "SSWM_cap_denoiser": {
+      "ood_mse_mean": 0.03643205141027769,
+      "ood_mse_std": 0.017359700473049643,
+      "energy_drift_mean": 0.16253702839215597,
+      "energy_drift_std": 0.02881272729159442
+    },
+    "SSWM_cap_denoiser_occ": {
+      "ood_mse_mean": 0.05612700805068016,
+      "ood_mse_std": 0.014493968300458132,
+      "energy_drift_mean": 0.16987761358420053,
+      "energy_drift_std": 0.03902231171235967
+    }
+  }
+}

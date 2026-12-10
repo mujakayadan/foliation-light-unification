@@ -1,0 +1,293 @@
+{
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 5070",
+  "seeds": [
+    11,
+    22
+  ],
+  "epochs": 120,
+  "noise_std": 0.01,
+  "wall_clock_seconds": 4548.619986699894,
+  "systems": {
+    "Schwarzschild": {
+      "BaselineMLP": {
+        "ood_mse_mean": 0.001213754410855472,
+        "ood_mse_std": 0.00011475467323852875,
+        "energy_drift_mean": 0.033718232065439224,
+        "energy_drift_std": 0.009842105722483655
+      },
+      "PINN": {
+        "ood_mse_mean": 0.0012151228729635477,
+        "ood_mse_std": 9.618783401659096e-05,
+        "energy_drift_mean": 0.03383553121238947,
+        "energy_drift_std": 0.010084375027347386
+      },
+      "SymplecticHNN": {
+        "ood_mse_mean": 0.0008423153485637158,
+        "ood_mse_std": 0.00015835966276719177,
+        "energy_drift_mean": 0.02961970679461956,
+        "energy_drift_std": 0.003260066634851749
+      },
+      "SSWM_baseline": {
+        "ood_mse_mean": 0.0009741955727804452,
+        "ood_mse_std": 7.503419080826529e-05,
+        "energy_drift_mean": 0.02655457053333521,
+        "energy_drift_std": 0.004571548802876223
+      },
+      "SSWM_bptt_window": {
+        "ood_mse_mean": 0.0010735939722508192,
+        "ood_mse_std": 9.676949345326669e-05,
+        "energy_drift_mean": 0.02911390084773302,
+        "energy_drift_std": 0.003930313478741321
+      },
+      "SSWM_capacity_res": {
+        "ood_mse_mean": 0.0011660456657409668,
+        "ood_mse_std": 8.146277881809735e-05,
+        "energy_drift_mean": 0.03150714188814163,
+        "energy_drift_std": 0.004187173495723917
+      },
+      "SSWM_occam_anneal": {
+        "ood_mse_mean": 0.0010326738411094993,
+        "ood_mse_std": 0.00017018341781770399,
+        "energy_drift_mean": 0.027008887380361557,
+        "energy_drift_std": 0.0031062042960066667
+      },
+      "SSWM_denoiser_t0": {
+        "ood_mse_mean": 0.0009205771784763783,
+        "ood_mse_std": 9.644635389500592e-05,
+        "energy_drift_mean": 0.02656525932252407,
+        "energy_drift_std": 0.004506686120106973
+      },
+      "SSWM_combined": {
+        "ood_mse_mean": 0.0012085007620044053,
+        "ood_mse_std": 0.00016695198107606455,
+        "energy_drift_mean": 0.03432341292500496,
+        "energy_drift_std": 0.0018772891213040504
+      }
+    },
+    "Kerr": {
+      "BaselineMLP": {
+        "ood_mse_mean": 0.0011233485420234501,
+        "ood_mse_std": 8.943240213564073e-05,
+        "energy_drift_mean": 0.01463769981637597,
+        "energy_drift_std": 0.004731746998432607
+      },
+      "PINN": {
+        "ood_mse_mean": 0.0011154336389154196,
+        "ood_mse_std": 8.53858930882774e-05,
+        "energy_drift_mean": 0.014538122341036797,
+        "energy_drift_std": 0.004722225103391685
+      },
+      "SymplecticHNN": {
+        "ood_mse_mean": 0.0013841819018125534,
+        "ood_mse_std": 1.1412905595594516e-05,
+        "energy_drift_mean": 0.011215243022888899,
+        "energy_drift_std": 0.004352697999260866
+      },
+      "SSWM_baseline": {
+        "ood_mse_mean": 0.0015109474188648164,
+        "ood_mse_std": 0.00011483015890275627,
+        "energy_drift_mean": 0.011848918162286282,
+        "energy_drift_std": 0.001900745159589379
+      },
+      "SSWM_bptt_window": {
+        "ood_mse_mean": 0.0016296844696626067,
+        "ood_mse_std": 6.253522184191202e-05,
+        "energy_drift_mean": 0.010904340073466301,
+        "energy_drift_std": 0.002591313369906282
+      },
+      "SSWM_capacity_res": {
+        "ood_mse_mean": 0.001720178290270269,
+        "ood_mse_std": 0.00023653074802116924,
+        "energy_drift_mean": 0.010856206063181162,
+        "energy_drift_std": 0.0038625867859068547
+      },
+      "SSWM_occam_anneal": {
+        "ood_mse_mean": 0.0014213023241609335,
+        "ood_mse_std": 0.000156169384892673,
+        "energy_drift_mean": 0.013324952684342861,
+        "energy_drift_std": 0.0002444214283158182
+      },
+      "SSWM_denoiser_t0": {
+        "ood_mse_mean": 0.0014915119973011315,
+        "ood_mse_std": 5.7794936155388916e-05,
+        "energy_drift_mean": 0.01172320730984211,
+        "energy_drift_std": 0.00211730620395048
+      },
+      "SSWM_combined": {
+        "ood_mse_mean": 0.0016198219382204115,
+        "ood_mse_std": 0.00015019317580079332,
+        "energy_drift_mean": 0.011319747194647789,
+        "energy_drift_std": 0.004736119075421105
+      }
+    },
+    "ThickBrane5D": {
+      "BaselineMLP": {
+        "ood_mse_mean": 0.02566971257328987,
+        "ood_mse_std": 0.0038481389779462215,
+        "energy_drift_mean": 0.06038006208837032,
+        "energy_drift_std": 0.007818738258418877
+      },
+      "PINN": {
+        "ood_mse_mean": 0.025595715269446373,
+        "ood_mse_std": 0.003488489382890635,
+        "energy_drift_mean": 0.05936521291732788,
+        "energy_drift_std": 0.005788722129001507
+      },
+      "SymplecticHNN": {
+        "ood_mse_mean": 0.06936836242675781,
+        "ood_mse_std": 0.06926059050752834,
+        "energy_drift_mean": 0.09723347052931786,
+        "energy_drift_std": 0.07115971169636102
+      },
+      "SSWM_baseline": {
+        "ood_mse_mean": 0.008223718497902155,
+        "ood_mse_std": 0.003682129785651398,
+        "energy_drift_mean": 0.04133736714720726,
+        "energy_drift_std": 0.007195557590514831
+      },
+      "SSWM_bptt_window": {
+        "ood_mse_mean": 0.008271742844954133,
+        "ood_mse_std": 0.0038232535688063167,
+        "energy_drift_mean": 0.04205857776105404,
+        "energy_drift_std": 0.006625935030356002
+      },
+      "SSWM_capacity_res": {
+        "ood_mse_mean": 0.010408666916191578,
+        "ood_mse_std": 0.005653060643268051,
+        "energy_drift_mean": 0.06108538247644901,
+        "energy_drift_std": 0.04504463137265827
+      },
+      "SSWM_occam_anneal": {
+        "ood_mse_mean": 0.008456042734906077,
+        "ood_mse_std": 0.004535704554578977,
+        "energy_drift_mean": 0.04453190788626671,
+        "energy_drift_std": 0.0075276536833564205
+      },
+      "SSWM_denoiser_t0": {
+        "ood_mse_mean": 0.00805287854745984,
+        "ood_mse_std": 0.0035409905267005416,
+        "energy_drift_mean": 0.04157892242074013,
+        "energy_drift_std": 0.006594770070060227
+      },
+      "SSWM_combined": {
+        "ood_mse_mean": 0.007023050216957927,
+        "ood_mse_std": 0.001699674728417301,
+        "energy_drift_mean": 0.05214616842567921,
+        "energy_drift_std": 0.016897785825324925
+      }
+    },
+    "DoublePendulum": {
+      "BaselineMLP": {
+        "ood_mse_mean": 0.179753877222538,
+        "ood_mse_std": 0.002000995390039588,
+        "energy_drift_mean": 0.20173969864845276,
+        "energy_drift_std": 0.0064449485603161275
+      },
+      "PINN": {
+        "ood_mse_mean": 0.1797538697719574,
+        "ood_mse_std": 0.002001005926751716,
+        "energy_drift_mean": 0.20173972100019455,
+        "energy_drift_std": 0.006444959097028255
+      },
+      "SymplecticHNN": {
+        "ood_mse_mean": 0.5495432317256927,
+        "ood_mse_std": 0.18062010855919383,
+        "energy_drift_mean": 0.19164957106113434,
+        "energy_drift_std": 0.012910485856129826
+      },
+      "SSWM_baseline": {
+        "ood_mse_mean": 0.6583868712186813,
+        "ood_mse_std": 0.38119247198317213,
+        "energy_drift_mean": 0.17139167338609695,
+        "energy_drift_std": 0.007059101900104748
+      },
+      "SSWM_bptt_window": {
+        "ood_mse_mean": 0.8652240633964539,
+        "ood_mse_std": 0.09839712835159449,
+        "energy_drift_mean": 0.16110067814588547,
+        "energy_drift_std": 0.026489325899233283
+      },
+      "SSWM_capacity_res": {
+        "ood_mse_mean": 0.1221822239458561,
+        "ood_mse_std": 0.07951615681390387,
+        "energy_drift_mean": 0.06915931403636932,
+        "energy_drift_std": 0.024923633697326336
+      },
+      "SSWM_occam_anneal": {
+        "ood_mse_mean": 0.6615576893091202,
+        "ood_mse_std": 0.39087870285479426,
+        "energy_drift_mean": 0.17049969732761383,
+        "energy_drift_std": 0.010225836973107154
+      },
+      "SSWM_denoiser_t0": {
+        "ood_mse_mean": 0.6174095422029495,
+        "ood_mse_std": 0.341279532883901,
+        "energy_drift_mean": 0.1830088049173355,
+        "energy_drift_std": 0.003280036338511817
+      },
+      "SSWM_combined": {
+        "ood_mse_mean": 0.1798639502376318,
+        "ood_mse_std": 0.19707075320031062,
+        "energy_drift_mean": 0.10299124382436275,
+        "energy_drift_std": 0.05898566562679615
+      }
+    },
+    "Orbital5D_3DOF": {
+      "BaselineMLP": {
+        "ood_mse_mean": 0.010540544055402279,
+        "ood_mse_std": 6.935263922467613e-05,
+        "energy_drift_mean": 0.12610125169157982,
+        "energy_drift_std": 0.015679307263984817
+      },
+      "PINN": {
+        "ood_mse_mean": 0.011730531230568886,
+        "ood_mse_std": 0.00027336972779772256,
+        "energy_drift_mean": 0.13595916330814362,
+        "energy_drift_std": 0.014825870460131662
+      },
+      "SymplecticHNN": {
+        "ood_mse_mean": 0.027908330783247948,
+        "ood_mse_std": 0.011988457690503222,
+        "energy_drift_mean": 0.14539287239313126,
+        "energy_drift_std": 0.00629103880626647
+      },
+      "SSWM_baseline": {
+        "ood_mse_mean": 0.006025566719472408,
+        "ood_mse_std": 7.767598326106972e-05,
+        "energy_drift_mean": 0.1602725088596344,
+        "energy_drift_std": 0.024607858971570588
+      },
+      "SSWM_bptt_window": {
+        "ood_mse_mean": 0.006836659973487258,
+        "ood_mse_std": 0.0008704947529711795,
+        "energy_drift_mean": 0.17128638923168182,
+        "energy_drift_std": 0.029794934838079084
+      },
+      "SSWM_capacity_res": {
+        "ood_mse_mean": 0.00428736989852041,
+        "ood_mse_std": 0.0026722216542486577,
+        "energy_drift_mean": 0.06043442618101835,
+        "energy_drift_std": 0.043943343440691715
+      },
+      "SSWM_occam_anneal": {
+        "ood_mse_mean": 0.009555007563903928,
+        "ood_mse_std": 0.0033182223710794493,
+        "energy_drift_mean": 0.18275722116231918,
+        "energy_drift_std": 0.008071658862154722
+      },
+      "SSWM_denoiser_t0": {
+        "ood_mse_mean": 0.006178254960104823,
+        "ood_mse_std": 0.0001079390668531616,
+        "energy_drift_mean": 0.16070756316184998,
+        "energy_drift_std": 0.024208707242748168
+      },
+      "SSWM_combined": {
+        "ood_mse_mean": 0.005657610483467579,
+        "ood_mse_std": 0.003879095838177473,
+        "energy_drift_mean": 0.08504713512957096,
+        "energy_drift_std": 0.0320498728929309
+      }
+    }
+  }
+}
