@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/Python-%3E%3D3.12-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python >= 3.12" />
   <img src="https://img.shields.io/badge/PyTorch-2.15-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch 2.15" />
   <img src="https://img.shields.io/badge/LaTeX-pdflatex%20%2B%20biber-008080?style=for-the-badge&logo=latex&logoColor=white" alt="LaTeX" />
-  <img src="https://img.shields.io/badge/GitHub%20Actions-CI%20%2B%20Blog%20Sync-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions" />
+  <img src="https://img.shields.io/badge/GitHub%20Actions-CI-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions" />
   <img src="https://img.shields.io/badge/License-MIT-FE428E?style=for-the-badge" alt="MIT License" />
 </p>
 
@@ -40,7 +40,7 @@ This repository pairs two theoretical physics manuscripts (published in [`mujaka
     <td width="50%" valign="top">
       <h3>Analytical &amp; Numerical Verification</h3>
       <p>Verifies SI dimensional consistency, high-precision astrophysical GRB bounds, 1PN/2PN Shapiro delays, and 4D Standard Model anomaly sums across all 13 theorem suites in pytest.</p>
-      <p><a href="src/foliation_light_unification/verify_paper1.py"><code>verify_paper1.py</code></a> · <a href="src/foliation_light_unification/verify_paper2.py"><code>verify_paper2.py</code></a></p>
+      <p><a href="src/foliation_light_unification/verify_5d_sfed.py"><code>verify_5d_sfed.py</code></a> · <a href="src/foliation_light_unification/verify_11d_unification.py"><code>verify_11d_unification.py</code></a></p>
     </td>
   </tr>
 </table>
@@ -98,11 +98,11 @@ uv run ruff check . && uv run ty check && uv run pytest
 
 ## Architecture and pipeline
 
-Pushing updates under `papers/**` to `main` triggers [`notify-blog.yml`](.github/workflows/notify-blog.yml), which dispatches a `paper-updated` event to `mujakayadan/blog` so both manuscripts rebuild and deploy automatically.
+Analytical theorem verifications and PyTorch world-model benchmarks feed the canonical manuscripts published in [`mujakayadan/papers`](https://github.com/mujakayadan/papers).
 
 ```mermaid
 flowchart LR
-  A[Trajectory & Theory Suites] --> B[verify_paper1.py / verify_paper2.py]
+  A[Trajectory & Theory Suites] --> B[verify_5d_sfed.py / verify_11d_unification.py]
   A --> C[neural_world_model.py + run_benchmark.py]
   B --> D[foliation-light-5d-sfed]
   C --> E[foliation-unification-11d]
@@ -116,27 +116,28 @@ flowchart LR
 ```text
 foliation-light-unification/
 ├── .github/workflows/
-│   ├── ci.yml                              # Lint, typecheck, and pytest on PRs and main
-│   └── notify-blog.yml                     # Dispatches paper-updated to blog
+│   └── ci.yml                              # Lint, typecheck, and pytest on PRs and main
+├── docs/theory/
+│   ├── sfed-5d-literature-audit.md         # 5D-SFED literature audit and guardrails
+│   ├── sfed-5d-theory-formulation.md       # 5D-SFED theorem statements and proofs
+│   ├── unification-11d-literature-audit.md # 11D unification literature audit
+│   └── unification-11d-theory-formulation.md # 11D orbifold, Shapiro, and discovery notes
 ├── experiments/
 │   ├── run_benchmark.py                    # 4-way PyTorch OOD and noise benchmark runner
 │   ├── benchmark_results.json              # Recorded metrics across sigma in {0, 1e-3, 1e-2}
 │   ├── run_sota_benchmark.py               # 4-system 5-seed coordinate-free SOTA runner
 │   └── benchmark_sota_results.json         # 4-system 5-seed mean/std and ablation results
-├── papers/
-│   ├── paper1/                             # 5D-SFED manuscript, figures, refs.bib, and notes
-│   └── paper2/                             # 11D unification + ML discovery manuscript and figures
 ├── src/foliation_light_unification/
 │   ├── main.py                             # CLI entrypoint running verifications + discovery
 │   ├── general_world_model.py              # GeneralSelfSupervisedWorldModel (zero 1/r ansatz)
 │   ├── neural_world_model.py               # BaselineMLP, PINN, SymplecticHNN, SelfSupervisedWorldModel
-│   ├── verify_paper1.py                    # 5D-SFED dimensional, GRB, and hierarchy checks
-│   ├── verify_paper2.py                    # 11D anomaly, RG, piercing, and Shapiro checks
+│   ├── verify_5d_sfed.py                   # 5D-SFED dimensional, GRB, and hierarchy checks
+│   ├── verify_11d_unification.py           # 11D anomaly, RG, piercing, and Shapiro checks
 │   └── world_model_discovery.py            # Pure-Python self-supervised invariant discovery demo
 └── tests/
     ├── test_neural_world_model.py          # PyTorch dataset, OOD, and metric-recovery tests
-    ├── test_papers.py                      # Theorem suite verification tests
-    └── test_smoke.py                       # CLI smoke tests
+    ├── test_smoke.py                       # CLI smoke tests
+    └── test_theory_verifications.py        # Theorem suite verification tests
 ```
 
 <details>

@@ -40,7 +40,6 @@ source = ["foliation_light_unification"]
 [tool.ruff]
 line-length = 88
 target-version = "py312"
-extend-exclude = ["papers"]
 
 [tool.ruff.lint]
 select = ["B", "E", "F", "I", "SIM", "UP"]

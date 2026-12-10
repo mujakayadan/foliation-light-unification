@@ -1,4 +1,4 @@
-"""Self-Supervised Neural Physics Engine Prototype (Paper 2).
+"""Self-Supervised Neural Physics Engine Prototype.
 
 Demonstrates self-supervised discovery of:
 1. Conserved Killing invariants (energy E_inf and angular momentum L_z)
