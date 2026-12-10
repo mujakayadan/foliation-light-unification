@@ -38,3 +38,35 @@ uv run pre-commit run --all-files
 
 - Use GitHub MCP for repository, issue, and pull-request work. Confirm
   consequential write operations with the user.
+
+
+## Claims and verification
+
+Every mathematical, physical, and empirical claim in `verify_5d_sfed.py`,
+`verify_11d_unification.py`, and `docs/theory/` must be registered in
+`src/foliation_light_unification/claim_ledger.py` with one of five explicit
+statuses:
+
+- `formal`: Machine-checked theorem or lemma in `lean/FoliationVerification/*.lean`.
+  Use Lean 4 for any claim Mathlib can express; do not leave algebraic,
+  kinematic, dimensional, or matrix-positivity claims as mere Python assertions.
+- `derived`: Numerically computed or empirically evaluated by a named Python
+  function or recorded experiment JSON (`experiments/*.json`), never a
+  tautology or hardcoded formula check.
+- `assumption`: Physical postulate, ansatz, or model hypothesis anchored to a
+  citation key.
+- `observational`: Empirical astrophysical, cosmological, or laboratory bound
+  anchored to a citation key.
+- `conjecture`: Open theoretical or scaling claim not yet proven or empirically
+  closed.
+
+Verification rules:
+
+- Run `cd lean && lake build` and confirm zero `sorry`, `axiom`, or `admit` in
+  `lean/`.
+- Empirical claims need experiment arms with a baseline and multi-seed runs;
+  failing or degenerate claims get new experiment arms rather than silent
+  rewrites or tuning.
+- Run `uv run pytest tests/test_claim_ledger.py` to verify ledger integrity,
+  Lean theorem presence, zero-sorry/axiom compliance, and derived artifact
+  paths.

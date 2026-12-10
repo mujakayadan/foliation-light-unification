@@ -1,5 +1,7 @@
 """Tests for 5D-SFED, 11D unification, and self-supervised world-model discovery."""
 
+from pytest import CaptureFixture
+
 from foliation_light_unification import (
     verify_5d_sfed,
     verify_11d_unification,
@@ -7,14 +9,28 @@ from foliation_light_unification import (
 )
 
 
-def test_5d_sfed_verification_suites() -> None:
-    """All 5D-SFED verification suites pass."""
+def test_5d_sfed_verification_suites(capsys: CaptureFixture[str]) -> None:
+    """All 5D-SFED verification suites pass with explicit status tags."""
     verify_5d_sfed.main()
+    out = capsys.readouterr().out
+    assert "ALL 5D SFED CHECKS PASSED." in out
+    assert "[FORMAL]" in out
+    assert "[DERIVED]" in out
+    assert "[ASSUMPTION]" in out
+    assert "[OBSERVATIONAL]" in out
+    assert "[CONJECTURE]" in out
 
 
-def test_11d_unification_verification_suites() -> None:
-    """All 11D unification verification suites pass."""
+def test_11d_unification_verification_suites(capsys: CaptureFixture[str]) -> None:
+    """All 11D unification verification suites pass with explicit status tags."""
     verify_11d_unification.main()
+    out = capsys.readouterr().out
+    assert "ALL 11D UNIFICATION CHECKS PASSED." in out
+    assert "[FORMAL]" in out
+    assert "[DERIVED]" in out
+    assert "[ASSUMPTION]" in out
+    assert "[OBSERVATIONAL]" in out
+    assert "[CONJECTURE]" in out
 
 
 def test_self_supervised_discovery() -> None:

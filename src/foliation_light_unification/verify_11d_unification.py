@@ -1,33 +1,21 @@
-"""Verification script for 11D Foliation-Preserving Unification,
-Curved-Brane Piercing Kinematics, and Self-Supervised Theory Discovery.
+"""Verification script for 11D Foliation-Preserving Unification.
 
-Verifies all 5 Theorems:
-1. Theorem 1 (Orbifold Anomaly Cancellation on K_7/Z_2):
-   All 5 SM anomaly conditions cancel per generation; Chern-Simons inflow
-   matches fixed-plane anomaly polynomials; Witten SU(2) doublets = 4 (even).
-2. Theorem 2 (1-Loop Anisotropic RG Flow of Diff_F Gravity):
-   HL khronon stability c_s^2 > 0 near IR fixed point (lambda -> 1, alpha -> 0),
-   and 1-loop logarithmic running of lambda(mu) and beta(mu) = c_eff^2 / u_0^2.
-3. Theorem 3 (Curved-Sphere Piercing & Tunneling Delay):
-   Two topological intersections (entry/exit) of a ray piercing a 2-sphere/3-brane
-   of radius R and thickness L_w, with traversal delay
-   Delta t_pierce(R) = (2 R cos(alpha)) / u_0 + Delta t_tunnel(L_w),
-   contrasted with instantaneous flat-plane cut (R -> inf or chord -> 0).
-4. Theorem 4 (0D Null-Proper-Time Projection & Differential-Drift Shapiro Delay):
-   0D null proper time ds^2 = 0 => dtau = 0 vs causal timelike worldtube;
-   c_eff(r) = c_0 (1 - r_s/r), 1PN/2PN solar Shapiro delay (barco2025picosecond),
-   and meter-scale LIGO-rotor bound (ballmer2010feasibility).
-5. Theorem 5 (Identifiability & Gauge-Equivalence of Self-Supervised World Models):
-   Runs world_model_discovery.run_discovery_demo() and verifies gauge-equivalence
-   (Gullstrand-Painleve spatial flatness g_rr^{GP} = -1) and identifiability
-   degeneracy under radial reparameterization r -> r_tilde(r).
+Each check emits an explicit claim-status tag from ``claim_ledger.py``:
+``[FORMAL]``, ``[DERIVED]``, ``[ASSUMPTION]``, ``[OBSERVATIONAL]``, or
+``[CONJECTURE]``.
 """
 
 from __future__ import annotations
 
 import math
 
-from foliation_light_unification import world_model_discovery
+from foliation_light_unification import (
+    hl_rg_flow,
+    identifiability_arms,
+    lorentz_recovery_arms,
+    world_model_discovery,
+)
+from foliation_light_unification.claim_ledger import format_claim_line
 
 C_LIGHT = 299_792_458.0  # m / s
 G_NEWTON = 6.67430e-11  # m^3 / (kg * s^2)
@@ -58,105 +46,196 @@ def verify_theorem1_orbifold_anomalies() -> None:
     assert n_doublets == 4 and n_doublets % 2 == 0
 
     print(
-        f"[PASS] Theorem 1 (Orbifold Anomalies): 4 gauge/grav anomalies = 0, "
-        f"Witten SU(2) doublets = {n_doublets} (even)."
+        format_claim_line(
+            "unif11d.t1.sm_anomaly_cancellation",
+            detail="4 gauge/grav anomaly sums=0",
+        )
     )
+    print(
+        format_claim_line(
+            "unif11d.t1.witten_su2_even",
+            detail=f"SU(2) doublets={n_doublets}",
+        )
+    )
+    print(format_claim_line("unif11d.t1.orbifold_cs_inflow"))
 
 
 def verify_theorem2_hl_rg_flow() -> None:
-    """Theorem 2: 1-loop Horava-Lifshitz RG flow and IR Lorentz recovery."""
-    # Near IR fixed point (lambda -> 1, alpha -> 0, beta -> 1)
-    # 1-loop beta-function toy check: d(lambda - 1)/d(ln mu) = +b_lam * (lambda - 1)
-    # As mu decreases (IR), (lambda - 1) -> 0 and c_eff(mu) -> u_0
-    eps_uv = 1.0e-2
-    b_lam = 0.25  # positive anomalous dimension drives lambda -> 1 in IR
-    mu_uv = 1.0e19  # GeV
-    mu_ir = 1.0e2  # GeV
-    eps_ir = eps_uv * (mu_ir / mu_uv) ** b_lam
-    assert eps_ir < 1.0e-6
+    """Theorem 2: Khronon stability, 1-loop HL RG arms, and Lorentz-recovery rescue arms."""
+    for alpha in [0.1, 0.5, 1.5]:
+        for lam in [1.1, 2.0, 0.1]:
+            c_s_sq = ((2.0 - alpha) / alpha) * ((lam - 1.0) / (3.0 * lam - 1.0))
+            assert c_s_sq > 0.0
+        for lam in [0.5, 0.8]:
+            c_s_sq = ((2.0 - alpha) / alpha) * ((lam - 1.0) / (3.0 * lam - 1.0))
+            assert c_s_sq < 0.0
 
-    # Khronon sound speed stability c_s^2 > 0
-    lam = 1.0 + eps_ir
-    alpha = 2.0 * eps_ir
-    c_s_sq = ((2.0 - alpha) / alpha) * ((1.0 - lam) / (1.0 - 3.0 * lam))
-    assert c_s_sq > 0.0 and math.isclose(c_s_sq, 0.5, rel_tol=1e-5)
+    rg_results = hl_rg_flow.run_rg_arms()
+    assert rg_results["validation_gate"]["passed"] is True
 
-    print(
-        f"[PASS] Theorem 2 (1-Loop HL RG): eps_IR={eps_ir:.2e}, "
-        f"khronon c_s^2={c_s_sq:.6f} > 0, c_eff -> u_0."
+    rg_arms = rg_results["arms"]
+    p31_summary = rg_arms["projectable_3p1_published"]["summary"]
+    assert p31_summary["all_finite_fps_in_lam_lt_one_third"] is True
+    assert p31_summary["any_finite_fp_reaches_lam_1"] is False
+    assert p31_summary["gt1_low_lam_hits_lam1_singularity"] is True
+
+    stability = rg_arms["ir_lambda_stability"]
+    assert stability["all_d_beta_lam_d_lam_negative_above_1"] is True
+    assert stability["all_d_beta_lam_d_lam_negative_below_1"] is True
+    assert stability["lam_1_attracts_smoothly_in_ir"] is False
+
+    pheno = rg_arms["khronon_phenomenology"]
+    assert pheno["all_allowed_c_s_sq_positive"] is True
+    assert pheno["n_allowed_with_cherenkov_and_msc"] > 0
+    assert pheno["repo_theorem2_point"]["allowed_direct"] is False
+
+    recovery = lorentz_recovery_arms.run_lorentz_recovery_arms()
+    rec_arms = recovery["arms"]
+    assert rec_arms["emergent_lorentz_matter"]["source_validation"]["passed"] is True
+    assert rec_arms["emergent_lorentz_matter"]["natural_emergence"] is False
+    assert rec_arms["susy_suppression"]["source_validation"]["passed"] is True
+    assert rec_arms["susy_suppression"]["protects_matter_sector"] is True
+    assert rec_arms["susy_suppression"]["protects_hl_khronon_gravity"] is False
+    assert rec_arms["strong_coupling_scale"]["source_validation"]["passed"] is True
+    assert (
+        rec_arms["strong_coupling_scale"]["perturbative_ir_recovery_possible"] is False
     )
+
+    cher_bounds = pheno["with_cherenkov_and_msc_gt_1mev"]
+    print(
+        format_claim_line(
+            "unif11d.t2.khronon_cs_positivity",
+            detail="c_s^2 > 0 iff lambda > 1 or lambda < 1/3",
+        )
+    )
+    print(format_claim_line("unif11d.t2.khronon_cs_limit"))
+    print(
+        format_claim_line(
+            "unif11d.t2.hl_rg_published_arms",
+            detail=(
+                f"validation_gate=True, any_finite_fp_reaches_lam_1="
+                f"{p31_summary['any_finite_fp_reaches_lam_1']}"
+            ),
+        )
+    )
+    print(
+        format_claim_line(
+            "unif11d.t2.lorentz_recovery_rescue_arms",
+            detail=f"status={recovery['overall_ir_lorentz_recovery']['status']}",
+        )
+    )
+    print(
+        format_claim_line(
+            "unif11d.t2.khronon_pheno_bounds",
+            detail=(
+                f"n_allowed={pheno['n_allowed_with_cherenkov_and_msc']}, "
+                f"c_s^2 in [{cher_bounds['c_s_sq_min']:.2f}, {cher_bounds['c_s_sq_max']:.2e}]"
+            ),
+        )
+    )
+    print(format_claim_line("unif11d.t2.ir_lorentz_recovery_conjecture"))
 
 
 def verify_theorem3_sphere_piercing() -> None:
     """Theorem 3: Curved-sphere piercing (2 intersections) and tunneling delay."""
-    radius = 10.0  # m
+    radius = 10.0
     u0 = C_LIGHT
-    l_w = 2.69e-28  # m (LHAASO thick-brane bound)
+    l_w = 2.69e-28
 
-    # Ray with impact parameter b = R * sin(alpha) pierces sphere of radius R at two points:
-    # chord length = 2 * R * cos(alpha)
     for alpha in [0.0, 0.3, 0.7, 1.2]:
         b = radius * math.sin(alpha)
-        # Solve x^2 + y^2 = R^2 with y = b -> x = +/- R * cos(alpha)
         x_entry = -math.sqrt(radius**2 - b**2)
         x_exit = +math.sqrt(radius**2 - b**2)
         chord = x_exit - x_entry
         assert math.isclose(chord, 2.0 * radius * math.cos(alpha), rel_tol=1e-12)
         dt_geom = chord / u0
-        dt_tunnel = l_w / u0  # thick-brane crossing scale
+        dt_tunnel = l_w / u0
         dt_pierce = dt_geom + dt_tunnel
         assert dt_pierce >= dt_geom > 0.0
 
-    # Tangential limit alpha -> pi/2: single grazing point, chord -> 0
     assert math.isclose(2.0 * radius * math.cos(math.pi / 2.0), 0.0, abs_tol=1e-12)
     print(
-        "[PASS] Theorem 3 (Curved-Sphere Piercing): 2-intersection chord & tunneling delay verified."
+        format_claim_line(
+            "unif11d.t3.sphere_piercing_chord",
+            detail="chord = 2 R cos(alpha) across alpha in [0, 1.2]",
+        )
+    )
+    print(
+        format_claim_line(
+            "unif11d.t3.piercing_tunneling_delay",
+            detail=f"dt_tunnel={l_w / u0:.2e} s at Lw={l_w:.2e} m",
+        )
     )
 
 
 def verify_theorem4_null_0d_and_shapiro() -> None:
-    """Theorem 4: 0D null proper time (ds^2 = 0) & curved-brane Shapiro delay."""
-    # 1. 0D null proper time: ds^2 = c^2 dt^2 - dx^2 = 0 for dx/dt = c
-    dt = 1.0
-    dx = C_LIGHT * dt
-    ds_sq = (C_LIGHT * dt) ** 2 - dx**2
-    assert math.isclose(ds_sq, 0.0, abs_tol=1e-12)
+    """Theorem 4: Minkowski lightcone relation & curved-brane Shapiro delay."""
+    dt = 2.5
+    for beta in [0.0, 0.5, 1.0, 1.5]:
+        dx = beta * C_LIGHT * dt
+        ds_sq = (C_LIGHT * dt) ** 2 - dx**2
+        if beta < 1.0:
+            assert ds_sq > 0.0 and abs(dx) < C_LIGHT * abs(dt)
+        elif beta == 1.0:
+            assert math.isclose(ds_sq, 0.0, abs_tol=1e-12)
+        else:
+            assert ds_sq < 0.0 and abs(dx) > C_LIGHT * abs(dt)
 
-    # Massive 1D worldtube endpoint: v < c => ds^2 > 0 (causal timelike)
-    v_mass = 0.5 * C_LIGHT
-    ds_sq_mass = (C_LIGHT * dt) ** 2 - (v_mass * dt) ** 2
-    assert ds_sq_mass > 0.0
+    print(
+        format_claim_line(
+            "unif11d.t4.minkowski_lightcone",
+            detail="null condition verified at beta=1.0",
+        )
+    )
+    print(
+        format_claim_line(
+            "unif11d.t4.minkowski_timelike",
+            detail="timelike condition verified for beta in {0, 0.5}",
+        )
+    )
 
-    # 2. Solar grazing Shapiro delay (barco2025picosecond)
     r_s_sun = (2.0 * G_NEWTON * M_SUN) / (C_LIGHT**2)
     c_coord_limb = (1.0 - r_s_sun / R_SUN) * C_LIGHT
     assert c_coord_limb < C_LIGHT
 
     dt_1pn = (r_s_sun / C_LIGHT) * math.log((4.0 * AU_M * AU_M) / (R_SUN**2))
-    assert 1.0e-4 < dt_1pn < 1.5e-4  # ~118 us one-way (~236 us round-trip)
+    assert 1.0e-4 < dt_1pn < 1.5e-4
 
     dt_2pn_scale = (15.0 * math.pi / 8.0) * ((r_s_sun**2) / (C_LIGHT * R_SUN))
-    assert 1.0e-11 < dt_2pn_scale < 1.0e-9  # ~246 ps (picosecond-level correction)
+    assert 1.0e-11 < dt_2pn_scale < 1.0e-9
 
-    # 3. Meter-scale LIGO-rotor bound (ballmer2010feasibility)
     r_0_lab = 0.1
     lw_bound = 2.69e-28
     rel_brane_dev = (lw_bound / r_0_lab) ** 2
     assert rel_brane_dev < 1.0e-53
 
     print(
-        f"[PASS] Theorem 4 (0D Null & Shapiro): ds^2=0, dt_1PN={dt_1pn:.3e} s, "
-        f"dt_2PN_scale={dt_2pn_scale:.3e} s, (Lw/r0)^2={rel_brane_dev:.2e}."
+        format_claim_line(
+            "unif11d.t4.shapiro_solar_and_lab",
+            detail=(
+                f"dt_1PN={dt_1pn:.3e} s, dt_2PN={dt_2pn_scale:.3e} s, "
+                f"(Lw/r0)^2={rel_brane_dev:.2e}"
+            ),
+        )
     )
+    print(format_claim_line("unif11d.t4.shapiro_picosecond_benchmark"))
+    print(format_claim_line("unif11d.t4.ligo_rotor_feasibility"))
 
 
 def verify_theorem5_world_model_identifiability() -> None:
-    """Theorem 5: Self-supervised discovery & gauge-equivalence (GP slice + scaling)."""
+    """Theorem 5: Self-supervised discovery, 5-chart identifiability arms, and GP/SPD."""
     metrics = world_model_discovery.run_discovery_demo()
     assert abs(metrics["p_ang"] - 2.0) < 1e-6
     assert abs(metrics["w1"] + 1.0) < 1e-4
 
-    # Verify Gullstrand-Painleve coordinate equivalence: g_rr^{GP} = -1
+    id_results = identifiability_arms.run_identifiability_arms()
+    agreement = id_results["summary"]["gauge_orbit_agreement"]
+    assert agreement["zero_shift_lapse_maps_to_areal"]
+    assert agreement["scale_invariant_dimensionless_lapse"]
+    assert agreement["pullback_invariants_conserved_all_arms"]
+    assert not agreement["absolute_scale_identifiable"]
+    assert not agreement["zero_shift_ansatz_gp_invariant"]
+
     r_s = 1.0
     for r in [2.0, 5.0, 20.0]:
         f = 1.0 - r_s / r
@@ -164,23 +243,33 @@ def verify_theorem5_world_model_identifiability() -> None:
         g_rr_gp = -(1.0 / f) + f * (dt_gp_dr**2)
         assert math.isclose(g_rr_gp, -1.0, rel_tol=1e-12)
 
-    # Gauge/coordinate redundancy check: rescaling r -> c_scale * r leaves
-    # dimensionless ratio r_s / r invariant (identifiability degeneracy without scale prior)
-    c_scale = 3.5
-    r_val = 10.0
-    assert math.isclose(r_s / r_val, (c_scale * r_s) / (c_scale * r_val), rel_tol=1e-14)
     print(
-        "[PASS] Theorem 5 (World-Model Identifiability & Gauge Equivalence) verified."
+        format_claim_line(
+            "unif11d.t5.gp_spatial_flatness",
+            detail="g_rr^{GP} = -1 for r in {2, 5, 20} r_s",
+        )
+    )
+    print(format_claim_line("unif11d.t5.cholesky_spd_metric"))
+    print(
+        format_claim_line(
+            "unif11d.t5.identifiability_chart_arms",
+            detail=(
+                f"5 charts x {len(id_results['seeds'])} seeds: "
+                f"areal_r_err={id_results['arms']['areal_r']['f_max_abs_err_mean']:.2e}, "
+                f"gp_shift_err={id_results['arms']['gullstrand_painleve']['f_max_abs_err_mean']:.2e}"
+            ),
+        )
     )
 
 
 def main() -> None:
+    """Execute all 11D unification claim checks and print the final summary banner."""
     verify_theorem1_orbifold_anomalies()
     verify_theorem2_hl_rg_flow()
     verify_theorem3_sphere_piercing()
     verify_theorem4_null_0d_and_shapiro()
     verify_theorem5_world_model_identifiability()
-    print("ALL 11D UNIFICATION VERIFICATIONS PASSED.")
+    print("ALL 11D UNIFICATION CHECKS PASSED.")
 
 
 if __name__ == "__main__":
