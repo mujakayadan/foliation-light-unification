@@ -23,12 +23,12 @@ This repository pairs two theoretical physics manuscripts (published in [`mujaka
     <td width="50%" valign="top">
       <h3>5D Static Foliation Electrodynamics</h3>
       <p>Formalizes static higher-dimensional light, relational Page–Wootters time, quantum-optical no-go bounds (<code>g^(2)(0) = 0</code>, Bell nonlocality), LHAASO/Fermi-LAT/MAGIC GRB limits, and the 11D <code>Diff_F</code> unification roadmap.</p>
-      <p><a href="https://github.com/mujakayadan/papers/tree/main/papers/foliation-light-5d-sfed"><code>mujakayadan/papers/foliation-light-5d-sfed</code></a> · <a href="https://doi.org/10.5281/zenodo.24988093">DOI: 10.5281/zenodo.24988093</a></p>
+      <p><a href="https://github.com/mujakayadan/papers/tree/main/papers/foliation-light-5d-sfed"><code>mujakayadan/papers/foliation-light-5d-sfed</code></a> · <a href="https://doi.org/10.5281/zenodo.25064103">DOI: 10.5281/zenodo.25064103</a></p>
     </td>
     <td width="50%" valign="top">
       <h3>11D Foliation-Preserving Unification</h3>
       <p>Formalizes <code>K_7/Z_2</code> anomaly cancellation, 1-loop Hořava–Lifshitz RG flow arms, curved-sphere double piercing, Schwarzschild Shapiro delay, and multi-chart identifiability &amp; 10-DOF PyTorch world-model benchmarks.</p>
-      <p><a href="https://github.com/mujakayadan/papers/tree/main/papers/foliation-unification-11d"><code>mujakayadan/papers/foliation-unification-11d</code></a> · <a href="https://doi.org/10.5281/zenodo.24988095">DOI: 10.5281/zenodo.24988095</a></p>
+      <p><a href="https://github.com/mujakayadan/papers/tree/main/papers/foliation-unification-11d"><code>mujakayadan/papers/foliation-unification-11d</code></a> · <a href="https://doi.org/10.5281/zenodo.25064107">DOI: 10.5281/zenodo.25064107</a></p>
     </td>
   </tr>
   <tr>
