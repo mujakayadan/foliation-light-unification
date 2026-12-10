@@ -1,0 +1,126 @@
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Tactic
+
+/-!
+# Curved-Brane Piercing, Minkowski Lightcones, and Dispersion (`Kinematics.lean`)
+
+Formalizes three foundational kinematic identities:
+1. Curved-sphere chord intersection: a ray at impact parameter `b = R sin α`
+   (`α ∈ [0, π/2)`, `R > 0`) meets the circle `x² + y² = R²` at exactly two
+   distinct points separated by chord length `2 R cos α`.
+2. Minkowski null and timelike interval equivalence: for `c > 0`,
+   `c² dt² - dx² = 0 ↔ |dx| = c |dt|` and `c² dt² - dx² > 0 ↔ |dx| < c |dt|`.
+3. Kaluza–Klein / 5D null dispersion relation: `ω² = u₀² (k² + k_w²)` with
+   `k > 0` and `u₀ > 0` implies `v_ph * v_gr = (ω / k) * (dω / dk) = u₀²`.
+-/
+
+namespace FoliationVerification.Kinematics
+
+/-- A line `y = R sin α` with `R > 0` and `α ∈ [0, π/2)` intersects the circle
+`x² + y² = R²` at exactly two distinct points `∓ R cos α` separated by `2 R cos α`. -/
+theorem chord_intersection {R α : ℝ} (hR : 0 < R) (hα0 : 0 ≤ α) (hα1 : α < Real.pi / 2) :
+    let b := R * Real.sin α
+    let xEntry := -(R * Real.cos α)
+    let xExit := R * Real.cos α
+    xEntry ^ 2 + b ^ 2 = R ^ 2 ∧
+    xExit ^ 2 + b ^ 2 = R ^ 2 ∧
+    xEntry < xExit ∧
+    (∀ x : ℝ, x ^ 2 + b ^ 2 = R ^ 2 → x = xEntry ∨ x = xExit) ∧
+    xExit - xEntry = 2 * R * Real.cos α := by
+  have hcos : 0 < Real.cos α :=
+    Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], hα1⟩
+  have hcirc : (R * Real.cos α) ^ 2 + (R * Real.sin α) ^ 2 = R ^ 2 := by
+    calc
+      (R * Real.cos α) ^ 2 + (R * Real.sin α) ^ 2
+          = R ^ 2 * (Real.sin α ^ 2 + Real.cos α ^ 2) := by ring
+      _ = R ^ 2 * 1 := by rw [Real.sin_sq_add_cos_sq]
+      _ = R ^ 2 := by ring
+  refine ⟨?_, hcirc, ?_, ?_, ?_⟩
+  · calc
+      (-(R * Real.cos α)) ^ 2 + (R * Real.sin α) ^ 2
+          = (R * Real.cos α) ^ 2 + (R * Real.sin α) ^ 2 := by ring
+      _ = R ^ 2 := hcirc
+  · have hpos : 0 < R * Real.cos α := mul_pos hR hcos
+    linarith
+  · intro x hx
+    have hsq : (x - R * Real.cos α) * (x + R * Real.cos α) = 0 := by linarith
+    rcases mul_eq_zero.mp hsq with h | h
+    · right; linarith
+    · left; linarith
+  · ring
+
+/-- For `c > 0`, a spacetime interval is null (`c² dt² - dx² = 0`) if and only if
+`|dx| = c |dt|`. -/
+theorem minkowski_null_iff {c dt dx : ℝ} (hc : 0 < c) :
+    c ^ 2 * dt ^ 2 - dx ^ 2 = 0 ↔ |dx| = c * |dt| := by
+  rw [sub_eq_zero, eq_comm, show c ^ 2 * dt ^ 2 = (c * dt) ^ 2 by ring,
+    sq_eq_sq_iff_abs_eq_abs, abs_mul, abs_of_pos hc]
+
+/-- For `c > 0`, a spacetime interval is strictly timelike (`c² dt² - dx² > 0`)
+if and only if `|dx| < c |dt|`. -/
+theorem minkowski_timelike_iff {c dt dx : ℝ} (hc : 0 < c) :
+    0 < c ^ 2 * dt ^ 2 - dx ^ 2 ↔ |dx| < c * |dt| := by
+  rw [sub_pos, show c ^ 2 * dt ^ 2 = (c * dt) ^ 2 by ring,
+    sq_lt_sq, abs_mul, abs_of_pos hc]
+
+/-- Positive-frequency dispersion branch `ω(k) = u₀ √(k² + k_w²)`. -/
+noncomputable def dispersionOmega (u0 kw k : ℝ) : ℝ :=
+  u0 * Real.sqrt (k ^ 2 + kw ^ 2)
+
+/-- The dispersion branch satisfies `ω(k)² = u₀² (k² + k_w²)`. -/
+theorem dispersionOmega_sq (u0 kw k : ℝ) :
+    dispersionOmega u0 kw k ^ 2 = u0 ^ 2 * (k ^ 2 + kw ^ 2) := by
+  unfold dispersionOmega
+  rw [mul_pow, Real.sq_sqrt (by positivity)]
+
+/-- Explicit derivative `dω / dk = u₀ k / √(k² + k_w²)` for `k > 0`. -/
+theorem hasDerivAt_dispersionOmega {u0 kw k : ℝ} (hk : 0 < k) :
+    HasDerivAt (dispersionOmega u0 kw) (u0 * k / Real.sqrt (k ^ 2 + kw ^ 2)) k := by
+  have hinner : HasDerivAt (fun x : ℝ => x ^ 2 + kw ^ 2) (2 * k) k := by
+    convert ((hasDerivAt_id k).pow 2).add_const (kw ^ 2) using 1
+    ring
+  have hsqrt : HasDerivAt (fun x : ℝ => Real.sqrt (x ^ 2 + kw ^ 2))
+      ((2 * k) / (2 * Real.sqrt (k ^ 2 + kw ^ 2))) k :=
+    hinner.sqrt (by positivity)
+  have hmul : HasDerivAt (fun x : ℝ => u0 * Real.sqrt (x ^ 2 + kw ^ 2))
+      (u0 * ((2 * k) / (2 * Real.sqrt (k ^ 2 + kw ^ 2)))) k :=
+    hsqrt.const_mul u0
+  convert hmul using 1
+  have hsqrt_pos : Real.sqrt (k ^ 2 + kw ^ 2) ≠ 0 :=
+    (Real.sqrt_pos.mpr (by positivity)).ne'
+  field_simp [hsqrt_pos]
+
+/-- For any differentiable `ω` satisfying `ω(x)² = u₀² (x² + k_w²)` with `k > 0`
+and `u₀ > 0`, the phase and group velocities obey `(ω(k) / k) * ω'(k) = u₀²`. -/
+theorem phase_group_velocity_product_of_hasDerivAt {ω : ℝ → ℝ} {u0 kw k ω' : ℝ}
+    (hk : 0 < k) (_hu0 : 0 < u0)
+    (hrel : ∀ x : ℝ, ω x ^ 2 = u0 ^ 2 * (x ^ 2 + kw ^ 2))
+    (hderiv : HasDerivAt ω ω' k) :
+    (ω k / k) * ω' = u0 ^ 2 := by
+  have h1 : HasDerivAt (fun x => ω x ^ 2) (2 * ω k * ω') k := by
+    convert hderiv.pow 2 using 1
+    norm_num
+    ring
+  have h2 : HasDerivAt (fun x => u0 ^ 2 * (x ^ 2 + kw ^ 2)) (u0 ^ 2 * (2 * k)) k := by
+    have hpoly : HasDerivAt (fun x : ℝ => x ^ 2 + kw ^ 2) (2 * k) k := by
+      convert ((hasDerivAt_id k).pow 2).add_const (kw ^ 2) using 1
+      ring
+    exact hpoly.const_mul (u0 ^ 2)
+  have hfun : (fun x => ω x ^ 2) = (fun x => u0 ^ 2 * (x ^ 2 + kw ^ 2)) :=
+    funext hrel
+  rw [hfun] at h1
+  have heq : 2 * ω k * ω' = u0 ^ 2 * (2 * k) := h1.unique h2
+  have hk_ne : k ≠ 0 := hk.ne'
+  field_simp [hk_ne]
+  linarith
+
+/-- For the positive-frequency dispersion branch `ω(k) = u₀ √(k² + k_w²)` with
+`k > 0` and `u₀ > 0`, the product of phase and group velocity equals `u₀²`. -/
+theorem phase_group_velocity_product {u0 kw k : ℝ} (hk : 0 < k) (hu0 : 0 < u0) :
+    (dispersionOmega u0 kw k / k) * deriv (dispersionOmega u0 kw) k = u0 ^ 2 := by
+  rw [(hasDerivAt_dispersionOmega hk).deriv]
+  exact phase_group_velocity_product_of_hasDerivAt hk hu0
+    (dispersionOmega_sq u0 kw) (hasDerivAt_dispersionOmega hk)
+
+end FoliationVerification.Kinematics
