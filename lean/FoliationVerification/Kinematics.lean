@@ -137,7 +137,6 @@ theorem tilted_foliation_speed_eq {u0 uw ψ : ℝ} (hcos : Real.cos ψ ≠ 0) :
     tiltedFoliationSpeed u0 uw ψ = (u0 - uw * Real.sin ψ) / Real.cos ψ := by
   unfold tiltedFoliationSpeed
   field_simp [hcos]
-  ring
 
 /-- For `cos ψ > 0`, apparent tilted speed exceeds `u₀` if and only if
 `u_w sin ψ < u₀ (1 - cos ψ)`. -/
