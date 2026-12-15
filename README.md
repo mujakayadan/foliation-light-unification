@@ -54,6 +54,7 @@ All claims verified by [`verify_5d_sfed.py`](src/foliation_light_unification/ver
 | `sfed5d.dim.action_consistency` | 5D Maxwell field term carries SI action dimensions `M L^2 T^-1` | `formal` | `FoliationVerification.Dimensions.s5Field_eq_action` |
 | `sfed5d.dim.interaction_consistency` | 5D brane interaction term carries SI action dimensions `M L^2 T^-1` | `formal` | `FoliationVerification.Dimensions.s5Int_eq_action` |
 | `sfed5d.t1.dispersion_product` | Fixed-`w` null dispersion satisfies `(omega/k)*(d omega/dk) = u0^2` | `formal` | `FoliationVerification.Kinematics.phase_group_velocity_product` |
+| `sfed5d.t1.tilted_foliation_speed_identity` | Tilted speed `u0 sec(psi) - uw tan(psi) = (u0 - uw sin(psi))/cos(psi)` exceeds `u0` iff `uw sin(psi) < u0 (1 - cos(psi))` | `formal` | `FoliationVerification.Kinematics.tilted_foliation_speed_gt_iff` |
 | `sfed5d.t1.tilted_foliation_speed` | Tilted foliation `u0 sec(psi) - uw tan(psi)` matches `omega / k3` numerically | `derived` | `verify_5d_sfed.py::verify_theorem1_foliation_speed` |
 | `sfed5d.t1.foliation_speed_hypothesis` | Vacuum light speed `c = u0` reflects relational foliation pace (`k_w = 0`) | `assumption` | `giovannetti2015quantum` |
 | `sfed5d.t2.slice_interference` | Extended 5D double-slit modes produce interference and localized contrast on `w = w_b` | `derived` | `verify_5d_sfed.py::verify_theorem2_projection_interference` |
@@ -77,6 +78,9 @@ All claims verified by [`verify_5d_sfed.py`](src/foliation_light_unification/ver
 | `unif11d.t1.orbifold_cs_inflow` | 11D Chern–Simons inflow and twisted boundary states cancel orbifold tadpoles | `assumption` | `witten1996five` |
 | `unif11d.t2.khronon_cs_positivity` | For `0 < alpha < 2`, `c_s^2 > 0 iff (lambda > 1 or lambda < 1/3)` | `formal` | `FoliationVerification.Khronon.cs_sq_pos_iff` |
 | `unif11d.t2.khronon_cs_limit` | Along `alpha = kappa*(lambda-1)` (`kappa > 0`), `c_s^2 -> 1/kappa` as `lambda -> 1+` | `formal` | `FoliationVerification.Khronon.cs_sq_tendsto_inv_kappa` |
+| `unif11d.t2.khronon_cs_general_positivity` | For `0 < alpha < 2` and `beta < 1`, general khronon `c_s^2(alpha, beta, lambda) > 0 iff (lambda > 1 or lambda < 1/3)` | `formal` | `FoliationVerification.Khronon.cs_sq_general_pos_iff` |
+| `unif11d.t2.khronon_cherenkov_boundary` | At `beta = 0`, `0 < alpha < 2`, `lambda > 1`: `c_s^2 >= 1 iff alpha <= (lambda - 1)/(2*lambda - 1)` | `formal` | `FoliationVerification.Khronon.cs_sq_ge_one_iff_beta_zero` |
+| `unif11d.t2.khronon_ppn_vanishing_locus` | Along `alpha = 2*beta`, both preferred-frame PPN parameters `alpha_1` and `alpha_2` vanish identically | `formal` | `FoliationVerification.Khronon.ppn_vanish_of_alpha_eq_two_beta` |
 | `unif11d.t2.hl_rg_published_arms` | 1-loop projectable HL fixed points (`arXiv:2110.14688`) and IR `solve_ivp` arms | `derived` | [`experiments/hl_rg_arms_results.json`](experiments/hl_rg_arms_results.json) |
 | `unif11d.t2.lorentz_recovery_rescue_arms` | Matter RG (`>= 10^34` e-folds), SUSY matter/khronon split, strong-coupling floor | `derived` | [`experiments/lorentz_recovery_arms_results.json`](experiments/lorentz_recovery_arms_results.json) |
 | `unif11d.t2.khronon_pheno_bounds` | GW170817, solar PPN (`alpha_1`, `alpha_2`), BBN, Cherenkov (`c_s^2 in [1.0, 7.46e14]`) | `observational` | `blas2010consistent` |
@@ -93,15 +97,16 @@ All claims verified by [`verify_5d_sfed.py`](src/foliation_light_unification/ver
 | `unif11d.t5.identifiability_chart_arms` | 5-chart, 5-seed empirical identifiability vs diffeomorphism/scale degeneracy | `derived` | [`experiments/identifiability_arms_results.json`](experiments/identifiability_arms_results.json) |
 | `unif11d.t5.sota_5seed_experiment_arms` | 5-seed ablation arms across 5 physical systems (`sigma = 1e-2`) | `derived` | [`experiments/experiment_arms_5seed_results.json`](experiments/experiment_arms_5seed_results.json) |
 | `unif11d.t5.fput10d_jvp_benchmark` | O(1)-in-DOF JVP Coriolis scaling and 10-DOF `FPUT10D` 3-seed benchmark | `derived` | [`experiments/benchmark_10dof_results.json`](experiments/benchmark_10dof_results.json) |
+| `unif11d.t5.klein_gordon_10dof_benchmark` | 10-DOF (20D phase-space) 1+1D relativistic nonlinear Klein–Gordon (`phi^4`) lattice field 3-seed benchmark | `derived` | [`experiments/benchmark_klein_gordon_10dof_results.json`](experiments/benchmark_klein_gordon_10dof_results.json) |
 
 ## Lean 4 formal verification
 
 Machine-checked proofs live under [`lean/`](lean/) using Mathlib and are built via [`lean.yml`](.github/workflows/lean.yml) with zero `sorry`, `axiom`, or `admit`:
 
 - `FoliationVerification.Anomaly`: SM chiral anomaly cancellation over `ℚ` and even `SU(2)` doublet count.
-- `FoliationVerification.Kinematics`: 2-point circle/sphere chord intersection (`2 R cos α`), Minkowski lightcone null/timelike biconditionals, and `(ω/k)(dω/dk) = u₀²`.
+- `FoliationVerification.Kinematics`: 2-point circle/sphere chord intersection (`2 R cos α`), Minkowski lightcone null/timelike biconditionals, `(ω/k)(dω/dk) = u₀²`, and tilted-foliation apparent speed identity/superluminal condition.
 - `FoliationVerification.Metric`: Gullstrand–Painlevé spatial flatness `g_rr^{GP} = -1` for `r > r_s > 0`.
-- `FoliationVerification.Khronon`: Non-projectable khronon `c_s² > 0 ↔ (λ > 1 ∨ λ < 1/3)` for `0 < α < 2` and `Filter.Tendsto` limit `1/κ` as `λ → 1⁺`.
+- `FoliationVerification.Khronon`: Non-projectable khronon `c_s² > 0 ↔ (λ > 1 ∨ λ < 1/3)` (both `β = 0` and general `β < 1`), exact Cherenkov boundary `c_s² ≥ 1 ↔ α ≤ (λ - 1)/(2λ - 1)`, `Filter.Tendsto` limit `1/κ` as `λ → 1⁺`, and PPN vanishing locus `α = 2β → α₁ = α₂ = 0`.
 - `FoliationVerification.Dimensions`: SI exponent-vector arithmetic on `Fin 4 → ℤ` proving 5D Maxwell action term consistency.
 - `FoliationVerification.CrossSection`: Proposition 4 reversal palindrome.
 - `FoliationVerification.WorldModel`: `Matrix.PosDef` proof for Cholesky `L * Lᵀ` with positive diagonal.
@@ -207,6 +212,21 @@ Using O(1)-in-DOF double-backward JVP Coriolis computation (`dof=2`: `1.23x`, `d
 
 `SSWM_cap_denoiser` cuts OOD MSE by 42% vs `SSWM_baseline` (`3.64e-02` vs `6.27e-02`) and 53% vs `SymplecticHNN` (`7.69e-02`), while `BaselineMLP`/`PINN` remain lower in OOD MSE (`2.90e-02`).
 
+### 10-DOF `KleinGordon10D` Relativistic Lattice Field Benchmark (`sigma = 1e-2`, RTX 5070)
+
+10-site periodic 1+1D relativistic nonlinear Klein–Gordon (`phi^4`) lattice PDE (`phi_tt - c^2 phi_xx + m^2 phi + g phi^3 = 0`, 20D phase space, `c = 1.0`, `m = 0.8`, `g = 1.0`), evaluated across 3 seeds (`[11, 22, 33]`, `120` epochs, full JSON in [`experiments/benchmark_klein_gordon_10dof_results.json`](experiments/benchmark_klein_gordon_10dof_results.json)):
+
+| Model | OOD MSE (`mean +/- std`) | Energy Drift (`mean +/- std`) |
+| --- | --- | --- |
+| `BaselineMLP` | **`1.92e-02 +/- 6.07e-03`** | `1.05e-01 +/- 1.30e-02` |
+| `PINN` | `1.92e-02 +/- 6.07e-03` | `1.05e-01 +/- 1.30e-02` |
+| `SymplecticHNN` | `8.70e-02 +/- 1.51e-02` | `1.51e-01 +/- 1.33e-02` |
+| `SSWM_baseline` | `6.47e-02 +/- 1.96e-02` | `1.29e-01 +/- 9.64e-03` |
+| `SSWM_cap_denoiser` | `2.61e-02 +/- 3.48e-03` | **`8.42e-02 +/- 1.62e-02`** |
+| `SSWM_cap_denoiser_occ` | `4.59e-02 +/- 8.78e-03` | `9.73e-02 +/- 3.49e-02` |
+
+`SSWM_cap_denoiser` achieves the lowest relativistic Hamiltonian energy drift (**`8.42e-02`** vs `1.05e-01` for `BaselineMLP`/`PINN` and `1.51e-01` for `SymplecticHNN`) while cutting OOD MSE by 60% vs `SSWM_baseline` (`2.61e-02` vs `6.47e-02`) and 70% vs `SymplecticHNN` (`8.70e-02`).
+
 ## Quick start
 
 Managed with [uv](https://docs.astral.sh/uv/) and Python `>= 3.12`.
@@ -272,6 +292,8 @@ foliation-light-unification/
 │   ├── experiment_arms_5seed_results.json  # 5-seed 8-arm benchmark results
 │   ├── run_10dof_benchmark.py              # 10-DOF FPUT10D & JVP scaling runner
 │   ├── benchmark_10dof_results.json        # 10-DOF FPUT10D 3-seed results
+│   ├── run_klein_gordon_10dof.py           # 10-DOF 1+1D nonlinear Klein-Gordon runner
+│   ├── benchmark_klein_gordon_10dof_results.json # 10-DOF KleinGordon10D 3-seed results
 │   ├── run_hl_rg_arms.py                   # Hořava–Lifshitz 1-loop RG flow arms runner
 │   ├── hl_rg_arms_results.json             # Published fixed points & IR flow results
 │   ├── run_lorentz_recovery_arms.py        # Lorentz-recovery rescue arms runner

@@ -556,6 +556,81 @@ def generate_fput_10dof(
     )
 
 
+def generate_klein_gordon_10dof(
+    n_traj: int,
+    n_steps: int,
+    amp_range: tuple[float, float],
+    n_dof: int = 10,
+    c_wave: float = 1.0,
+    mass: float = 0.8,
+    g_phi4: float = 1.0,
+    dx: float = 1.0,
+    dt: float = 0.04,
+    noise_std: float = 0.0,
+    seed: int = 0,
+) -> GeneralTrajectoryBatch:
+    """1+1D relativistic nonlinear Klein-Gordon (phi^4) lattice field (10 sites, 20D phase space).
+
+    Periodic boundary conditions on ``n_dof`` spatial sites with exact discrete
+    Hamiltonian::
+
+        H = sum_i [ 1/2 phi_dot_i^2
+                    + (c^2 / (2 dx^2)) (phi_{i+1} - phi_i)^2
+                    + (1/2) m^2 phi_i^2 + (g / 4) phi_i^4 ]
+
+    providing a relativistic field-theory PDE benchmark for O(1)-in-DOF JVP
+    world-model discovery vs PINN and SymplecticHNN.
+    """
+    rng = np.random.default_rng(seed)
+    q_arr = np.zeros((n_traj, n_steps, n_dof), dtype=np.float64)
+    qd_arr = np.zeros((n_traj, n_steps, n_dof), dtype=np.float64)
+    qdd_arr = np.zeros((n_traj, n_steps, n_dof), dtype=np.float64)
+    e_arr = np.zeros((n_traj, n_steps), dtype=np.float64)
+    c2_inv_dx2 = (c_wave**2) / (dx**2)
+    m2 = mass**2
+
+    def _deriv(s: np.ndarray) -> np.ndarray:
+        phi = s[:n_dof]
+        phi_dot = s[n_dof:]
+        lap = np.roll(phi, -1) - 2.0 * phi + np.roll(phi, 1)
+        phi_ddot = c2_inv_dx2 * lap - m2 * phi - g_phi4 * (phi**3)
+        return np.concatenate([phi_dot, phi_ddot])
+
+    for b in range(n_traj):
+        amp = float(rng.uniform(amp_range[0], amp_range[1]))
+        q0 = rng.uniform(-amp, amp, size=n_dof)
+        qd0 = rng.uniform(-0.4 * amp, 0.4 * amp, size=n_dof)
+        state = np.concatenate([q0, qd0]).astype(np.float64)
+
+        for t in range(n_steps):
+            phi = state[:n_dof]
+            phi_dot = state[n_dof:]
+            d = _deriv(state)
+            q_arr[b, t] = phi
+            qd_arr[b, t] = phi_dot
+            qdd_arr[b, t] = d[n_dof:]
+            diff = np.roll(phi, -1) - phi
+            t_kin = 0.5 * float(np.sum(phi_dot**2))
+            v_pot = float(
+                np.sum(
+                    0.5 * c2_inv_dx2 * (diff**2)
+                    + 0.5 * m2 * (phi**2)
+                    + 0.25 * g_phi4 * (phi**4)
+                )
+            )
+            e_arr[b, t] = t_kin + v_pot
+            state = _rk4_step(state, dt, _deriv)
+
+    return GeneralTrajectoryBatch(
+        q=_add_noise(q_arr, noise_std, rng),
+        q_dot=_add_noise(qd_arr, noise_std, rng),
+        q_ddot=torch.from_numpy(qdd_arr.astype(np.float32)),
+        energy=torch.from_numpy(e_arr.astype(np.float32)),
+        d_t=dt,
+        system_name="KleinGordon10D",
+    )
+
+
 class LatentTrajectoryDenoiser(nn.Module):
     """Symmetric 5-tap learnable FIR filter smoothing noisy (q, q_dot) trajectories."""
 
@@ -944,6 +1019,11 @@ def _compute_system_energy(q: Tensor, q_dot: Tensor, system_name: str) -> Tensor
         kin = 0.5 * (q_dot**2).sum(dim=-1)
         pot = (0.5 * (diff**2) + 0.25 * (diff**4)).sum(dim=-1)
         return kin + pot
+    if system_name == "KleinGordon10D":
+        diff = torch.roll(q, shifts=-1, dims=-1) - q
+        kin = 0.5 * (q_dot**2).sum(dim=-1)
+        pot = (0.5 * (diff**2) + 0.5 * (0.8**2) * (q**2) + 0.25 * (q**4)).sum(dim=-1)
+        return kin + pot
     # Kerr: radial + frame-drag energy proxy (kinetic + effective potential norm)
     r = torch.sqrt((q[..., 0] ** 2 + q[..., 1] ** 2).clamp(min=4.84))
     rd = (q[..., 0] * q_dot[..., 0] + q[..., 1] * q_dot[..., 1]) / r
@@ -1085,6 +1165,15 @@ def _make_splits(
             ),
             generate_fput_10dof(
                 12, 35, (0.7, 1.1), beta=1.0, noise_std=0.0, seed=seed + 100
+            ),
+        )
+    if system_name == "KleinGordon10D":
+        return (
+            generate_klein_gordon_10dof(
+                24, 30, (0.2, 0.5), noise_std=noise_std, seed=seed
+            ),
+            generate_klein_gordon_10dof(
+                12, 35, (0.7, 1.1), noise_std=0.0, seed=seed + 100
             ),
         )
     raise ValueError(f"Unknown system: {system_name}")

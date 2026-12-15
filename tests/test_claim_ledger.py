@@ -132,6 +132,7 @@ def test_verification_suites_emit_all_suite_claims(
     standalone_benchmarks = {
         "unif11d.t5.sota_5seed_experiment_arms",
         "unif11d.t5.fput10d_jvp_benchmark",
+        "unif11d.t5.klein_gordon_10dof_benchmark",
     }
     for claim in CLAIMS:
         if claim.identifier.startswith("sfed5d."):

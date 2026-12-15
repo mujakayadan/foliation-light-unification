@@ -18,6 +18,7 @@ from foliation_light_unification.general_world_model import (
     generate_double_pendulum,
     generate_fput_10dof,
     generate_kerr_cartesian,
+    generate_klein_gordon_10dof,
     generate_orbital_5d_3dof,
     generate_schwarzschild_cartesian,
     generate_thick_brane_5d,
@@ -304,3 +305,33 @@ def test_experiment_arms_config_and_components() -> None:
     )
     loss.backward()
     assert torch.isfinite(loss)
+
+
+def test_klein_gordon_10dof_generator_and_energy() -> None:
+    """Verify 10-DOF periodic nonlinear Klein-Gordon lattice energy conservation and splits."""
+    batch = generate_klein_gordon_10dof(4, 25, (0.3, 0.7), noise_std=0.0, seed=5)
+    assert batch.system_name == "KleinGordon10D"
+    assert batch.q.shape == (4, 25, 10)
+    assert batch.q_dot.shape == (4, 25, 10)
+    assert batch.q_ddot.shape == (4, 25, 10)
+    assert torch.isfinite(batch.q).all()
+    assert torch.isfinite(batch.energy).all()
+
+    # Exact discrete Hamiltonian matches _compute_system_energy and is conserved by RK4
+    e_torch = _compute_system_energy(batch.q, batch.q_dot, "KleinGordon10D")
+    assert torch.allclose(e_torch, batch.energy, rtol=1e-5, atol=1e-5)
+    rel_drift = (batch.energy - batch.energy[:, :1]).abs() / batch.energy[:, :1].clamp(
+        min=1e-6
+    )
+    assert float(rel_drift.max().item()) < 1e-4
+
+    # Periodic shift invariance of discrete Hamiltonian
+    q_shifted = torch.roll(batch.q, shifts=3, dims=-1)
+    qd_shifted = torch.roll(batch.q_dot, shifts=3, dims=-1)
+    e_shifted = _compute_system_energy(q_shifted, qd_shifted, "KleinGordon10D")
+    assert torch.allclose(e_shifted, e_torch, rtol=1e-6, atol=1e-6)
+
+    # _make_splits returns properly shaped train/OOD splits
+    train_b, ood_b = _make_splits("KleinGordon10D", noise_std=1e-2, seed=11)
+    assert train_b.q.shape == (24, 30, 10)
+    assert ood_b.q.shape == (12, 35, 10)
