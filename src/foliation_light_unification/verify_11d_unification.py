@@ -109,6 +109,9 @@ def verify_theorem2_hl_rg_flow() -> None:
         )
     )
     print(format_claim_line("unif11d.t2.khronon_cs_limit"))
+    print(format_claim_line("unif11d.t2.khronon_cs_general_positivity"))
+    print(format_claim_line("unif11d.t2.khronon_cherenkov_boundary"))
+    print(format_claim_line("unif11d.t2.khronon_ppn_vanishing_locus"))
     print(
         format_claim_line(
             "unif11d.t2.hl_rg_published_arms",

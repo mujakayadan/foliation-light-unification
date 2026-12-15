@@ -1,0 +1,146 @@
+{
+  "system": "KleinGordon10D",
+  "dof": 10,
+  "phase_space_dim": 20,
+  "pde": "phi_tt - c^2 phi_xx + m^2 phi + g phi^3 = 0 (10-site periodic lattice)",
+  "parameters": {
+    "c_wave": 1.0,
+    "mass": 0.8,
+    "g_phi4": 1.0,
+    "dx": 1.0,
+    "dt": 0.04
+  },
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 5070",
+  "epochs": 120,
+  "noise_std": 0.01,
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "arm_names": [
+    "baseline",
+    "cap_denoiser",
+    "cap_denoiser_occ"
+  ],
+  "wall_clock_seconds": 570.3767845999973,
+  "per_seed_runs": {
+    "11": {
+      "BaselineMLP": {
+        "ood_mse": 0.012633522972464561,
+        "energy_drift": 0.09044419229030609
+      },
+      "PINN": {
+        "ood_mse": 0.012633276171982288,
+        "energy_drift": 0.0904434323310852
+      },
+      "SymplecticHNN": {
+        "ood_mse": 0.07321001589298248,
+        "energy_drift": 0.15680989623069763
+      },
+      "SSWM_baseline": {
+        "ood_mse": 0.04239807650446892,
+        "energy_drift": 0.13178399205207825
+      },
+      "SSWM_cap_denoiser": {
+        "ood_mse": 0.02254878170788288,
+        "energy_drift": 0.08921504765748978
+      },
+      "SSWM_cap_denoiser_occ": {
+        "ood_mse": 0.03861725702881813,
+        "energy_drift": 0.10616739094257355
+      }
+    },
+    "22": {
+      "BaselineMLP": {
+        "ood_mse": 0.020178979262709618,
+        "energy_drift": 0.11166560649871826
+      },
+      "PINN": {
+        "ood_mse": 0.020178770646452904,
+        "energy_drift": 0.11166499555110931
+      },
+      "SymplecticHNN": {
+        "ood_mse": 0.08474449068307877,
+        "energy_drift": 0.16119174659252167
+      },
+      "SSWM_baseline": {
+        "ood_mse": 0.0790485292673111,
+        "energy_drift": 0.13724111020565033
+      },
+      "SSWM_cap_denoiser": {
+        "ood_mse": 0.029513610526919365,
+        "energy_drift": 0.09725075215101242
+      },
+      "SSWM_cap_denoiser_occ": {
+        "ood_mse": 0.04346545785665512,
+        "energy_drift": 0.12703442573547363
+      }
+    },
+    "33": {
+      "BaselineMLP": {
+        "ood_mse": 0.024649420753121376,
+        "energy_drift": 0.11406918615102768
+      },
+      "PINN": {
+        "ood_mse": 0.024649498984217644,
+        "energy_drift": 0.11406966298818588
+      },
+      "SymplecticHNN": {
+        "ood_mse": 0.10311636328697205,
+        "energy_drift": 0.13624207675457
+      },
+      "SSWM_baseline": {
+        "ood_mse": 0.07264235615730286,
+        "energy_drift": 0.11850322782993317
+      },
+      "SSWM_cap_denoiser": {
+        "ood_mse": 0.026226919144392014,
+        "energy_drift": 0.0660276785492897
+      },
+      "SSWM_cap_denoiser_occ": {
+        "ood_mse": 0.05565415322780609,
+        "energy_drift": 0.05883629247546196
+      }
+    }
+  },
+  "results": {
+    "BaselineMLP": {
+      "ood_mse_mean": 0.01915397432943185,
+      "ood_mse_std": 0.006073172663750896,
+      "energy_drift_mean": 0.10539299498001735,
+      "energy_drift_std": 0.013001704702776009
+    },
+    "PINN": {
+      "ood_mse_mean": 0.019153848600884277,
+      "ood_mse_std": 0.0060733229428329245,
+      "energy_drift_mean": 0.10539269695679347,
+      "energy_drift_std": 0.013002153321962612
+    },
+    "SymplecticHNN": {
+      "ood_mse_mean": 0.08702362328767776,
+      "ood_mse_std": 0.01508287895875672,
+      "energy_drift_mean": 0.15141457319259644,
+      "energy_drift_std": 0.013321172593649474
+    },
+    "SSWM_baseline": {
+      "ood_mse_mean": 0.06469632064302762,
+      "ood_mse_std": 0.019574691114444792,
+      "energy_drift_mean": 0.12917611002922058,
+      "energy_drift_std": 0.009637315262323377
+    },
+    "SSWM_cap_denoiser": {
+      "ood_mse_mean": 0.026096437126398087,
+      "ood_mse_std": 0.0034842473057154124,
+      "energy_drift_mean": 0.08416449278593063,
+      "energy_drift_std": 0.01621268514674916
+    },
+    "SSWM_cap_denoiser_occ": {
+      "ood_mse_mean": 0.045912289371093117,
+      "ood_mse_std": 0.00877805196890562,
+      "energy_drift_mean": 0.09734603638450305,
+      "energy_drift_std": 0.034944363883421474
+    }
+  }
+}

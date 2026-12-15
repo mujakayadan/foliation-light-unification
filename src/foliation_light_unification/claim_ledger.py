@@ -93,6 +93,16 @@ CLAIMS: tuple[Claim, ...] = (
         evidence="FoliationVerification.Kinematics.phase_group_velocity_product",
     ),
     Claim(
+        identifier="sfed5d.t1.tilted_foliation_speed_identity",
+        statement=(
+            "For cos(psi) != 0, tilted foliation apparent speed satisfies "
+            "u0 sec(psi) - uw tan(psi) = (u0 - uw sin(psi)) / cos(psi), exceeding u0 "
+            "iff uw sin(psi) < u0 (1 - cos(psi)) for cos(psi) > 0."
+        ),
+        status="formal",
+        evidence="FoliationVerification.Kinematics.tilted_foliation_speed_gt_iff",
+    ),
+    Claim(
         identifier="sfed5d.t1.tilted_foliation_speed",
         statement=(
             "Tilted foliation apparent speed u0 sec(psi) - uw tan(psi) matches "
@@ -318,6 +328,33 @@ CLAIMS: tuple[Claim, ...] = (
         evidence="FoliationVerification.Khronon.cs_sq_tendsto_inv_kappa",
     ),
     Claim(
+        identifier="unif11d.t2.khronon_cs_general_positivity",
+        statement=(
+            "For 0 < alpha < 2 and beta < 1, general non-projectable khronon "
+            "c_s^2(alpha, beta, lambda) > 0 iff (lambda > 1 or lambda < 1/3)."
+        ),
+        status="formal",
+        evidence="FoliationVerification.Khronon.cs_sq_general_pos_iff",
+    ),
+    Claim(
+        identifier="unif11d.t2.khronon_cherenkov_boundary",
+        statement=(
+            "At beta = 0 with 0 < alpha < 2 and lambda > 1, Cherenkov-free "
+            "khronon propagation c_s^2 >= 1 holds iff alpha <= (lambda - 1) / (2*lambda - 1)."
+        ),
+        status="formal",
+        evidence="FoliationVerification.Khronon.cs_sq_ge_one_iff_beta_zero",
+    ),
+    Claim(
+        identifier="unif11d.t2.khronon_ppn_vanishing_locus",
+        statement=(
+            "Along the locus alpha = 2*beta, both preferred-frame PPN parameters "
+            "alpha_1 and alpha_2 vanish identically."
+        ),
+        status="formal",
+        evidence="FoliationVerification.Khronon.ppn_vanish_of_alpha_eq_two_beta",
+    ),
+    Claim(
         identifier="unif11d.t2.hl_rg_published_arms",
         statement=(
             "1-loop projectable 3+1D HL RG reproduces all 4 Table 1 and 8 Table 2 "
@@ -468,6 +505,15 @@ CLAIMS: tuple[Claim, ...] = (
         ),
         status="derived",
         evidence="experiments/benchmark_10dof_results.json",
+    ),
+    Claim(
+        identifier="unif11d.t5.klein_gordon_10dof_benchmark",
+        statement=(
+            "10-DOF (20D phase-space) 1+1D relativistic nonlinear Klein-Gordon "
+            "(phi^4) lattice field 3-seed benchmark across 6 model configurations."
+        ),
+        status="derived",
+        evidence="experiments/benchmark_klein_gordon_10dof_results.json",
     ),
 )
 

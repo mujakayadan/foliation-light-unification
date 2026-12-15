@@ -127,4 +127,22 @@ theorem phase_group_velocity_product {u0 kw k : ℝ} (hk : 0 < k) (hu0 : 0 < u0)
   exact phase_group_velocity_product_of_hasDerivAt hk hu0
     (dispersionOmega_sq u0 kw) (hasDerivAt_dispersionOmega hk)
 
+/-- Apparent 3-brane speed for a foliation tilted by angle `ψ` with bulk drift `u_w`:
+`v_app(u₀, u_w, ψ) = u₀ sec ψ - u_w tan ψ`. -/
+noncomputable def tiltedFoliationSpeed (u0 uw ψ : ℝ) : ℝ :=
+  u0 * (1 / Real.cos ψ) - uw * (Real.sin ψ / Real.cos ψ)
+
+/-- For `cos ψ ≠ 0`, `u₀ sec ψ - u_w tan ψ = (u₀ - u_w sin ψ) / cos ψ`. -/
+theorem tilted_foliation_speed_eq {u0 uw ψ : ℝ} (hcos : Real.cos ψ ≠ 0) :
+    tiltedFoliationSpeed u0 uw ψ = (u0 - uw * Real.sin ψ) / Real.cos ψ := by
+  unfold tiltedFoliationSpeed
+  field_simp [hcos]
+
+/-- For `cos ψ > 0`, apparent tilted speed exceeds `u₀` if and only if
+`u_w sin ψ < u₀ (1 - cos ψ)`. -/
+theorem tilted_foliation_speed_gt_iff {u0 uw ψ : ℝ} (hcos : 0 < Real.cos ψ) :
+    u0 < tiltedFoliationSpeed u0 uw ψ ↔ uw * Real.sin ψ < u0 * (1 - Real.cos ψ) := by
+  rw [tilted_foliation_speed_eq hcos.ne', lt_div_iff₀ hcos]
+  constructor <;> intro h <;> linarith
+
 end FoliationVerification.Kinematics

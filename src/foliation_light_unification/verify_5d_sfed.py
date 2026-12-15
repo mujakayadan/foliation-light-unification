@@ -121,6 +121,7 @@ def verify_theorem1_foliation_speed() -> None:
             v_app_formula = u0 / math.cos(psi) - uw * math.tan(psi)
             assert math.isclose(v_app_direct, v_app_formula, rel_tol=1e-12)
 
+    print(format_claim_line("sfed5d.t1.tilted_foliation_speed_identity"))
     print(
         format_claim_line(
             "sfed5d.t1.tilted_foliation_speed",
